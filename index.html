@@ -595,6 +595,9 @@
         <div class="canvas-stage" id="canvasStage">
           <canvas id="windCanvas"></canvas>
           <div class="canvas-hint">Sleep / veeg: 360° • Scroll / pinch: zoom</div>
+          <div id="modelBadgeOverlay" class="canvas-hint" style="top:36px;left:10px;color:#e6eef8;border-color:rgba(56,189,248,0.45);background:rgba(6,10,18,0.88);font-family:var(--font-mono);font-size:10px;">
+            Boeing 747-8 · swept · 4 motoren · conventional · Span 68.4 m
+          </div>
 
           <div id="colorLegend" class="canvas-legend">
             <div style="display:flex;justify-content:space-between;gap:8px;">
@@ -627,8 +630,10 @@
             <div class="btn-group" aria-label="Luchtstroom weergave">
               <button class="btn btn-sm btn-cyan mode-btn" data-mode="pressure">Snelheid / Druk</button>
               <button class="btn btn-sm mode-btn" data-mode="smoke">Rooklijnen</button>
-              <button id="toggleVorticesBtn" class="btn btn-sm btn-cyan">Wervels: AAN</button>
-              <button id="toggleVectorsBtn" class="btn btn-sm btn-amber">Vectoren: AAN</button>
+              <button id="toggleVorticesBtn" class="btn btn-sm btn-cyan">Tipwervels: AAN</button>
+              <button id="togglePropJetBtn" class="btn btn-sm btn-cyan">Prop/Jet: AAN</button>
+              <button id="toggleAnchorsBtn" class="btn btn-sm">Ankers: UIT</button>
+              <button id="toggleVectorsBtn" class="btn btn-sm btn-amber">Krachten: AAN</button>
             </div>
           </div>
           <div class="toolbar-row">
@@ -900,642 +905,65 @@
     const BASE_VEHICLES = [
       // ===================== 21 AUTO'S =====================
       {
-        id: 'fiat-500e', name: 'Fiat 500e', short: 'Fiat 500e', category: 'auto', shape: 'Stadsauto', year: 2023,
-        length: 3.63, width: 1.68, height: 1.53, wheelbase: 2.32, area: 2.08, cd: 0.31, cl: 0.14,
-        typicalSpeed: 100, maxSpeed: 160, typicalAlt: 0, engine: 'Elektrisch • 87 kW (118 pk)', paint: '#c29b7a', source: 'Gepubliceerd',
-        summary: 'Compacte elektrische stadsauto met korte, bolle neus, sterk afgerond dak en steile achterklep voor maximale binnenruimte op 3.63 m.',
-        features: ['Korte ronde neus verlaagt voetgangers- & stagnatiedruk', 'Gesloten EV-grille vermindert koelweerstand', 'Bol dak houdt stroming aan tot achterspoiler', 'Steile achterklep creëert relatief breed kielzog'],
+        id: 'b777-300er', name: 'Boeing 777-300ER', short: 'Boeing 777-300ER', category: 'vliegtuig', shape: 'Airliner', year: 2020,
+        length: 73.86, span: 64.80, height: 18.50, area: 427.8, chord: 6.6, cd: 0.024, cl: 0.52,
+        typicalSpeed: 905, maxSpeed: 1050, typicalAlt: 11000, stallAngle: 14, engine: '2× GE90-115B', paint: '#e2e8f0', source: 'Gepubliceerd',
+        summary: 'Grote widebody twinjet met twee enorme GE90-motoren, raked wingtips en de iconische platte beitelvormige staartkegel (chisel tail).',
+        features: ['Enorme GE90-turbofans (diameter 3.25 m)', 'Beitelvormige achtersteven (chisel tail) vermindert drag', 'Raked wingtips dempen vleugeltipwervels', 'Hoge betrouwbaarheid & efficiëntie op lange vluchten'],
         geo: {
-          wb: 1.55, wr: 0.28, wz: 0.72, rim: '#d1d5db', glass: '#1a2f44',
-          stations: [
-            S(-1.22,0.18,0.52,0.55,0.58,0.68,0.60), S(-1.05,0.16,0.68,0.72,0.74,0.78,0.70),
-            S(-0.62,0.16,0.76,0.82,0.78,0.80,0.72), S(-0.22,0.16,0.80,1.30,0.78,0.80,0.60),
-            S( 0.45,0.16,0.81,1.35,0.78,0.80,0.60), S( 0.92,0.16,0.81,1.26,0.76,0.78,0.58),
-            S( 1.18,0.18,0.75,0.88,0.70,0.72,0.54), S( 1.26,0.22,0.66,0.70,0.60,0.62,0.50)
-          ],
-          parts: { spoiler: 'lip', grille: 'closed' }
+          wingPos: 'low', wingSweep: 0.78, chordR: 0.70, chordT: 0.16, span: 3.45, dihedral: 0.12, winglet: 'raked',
+          tail: 'conventional', retractable: true, chiselTail: true,
+          engines: [{ x: -0.22, y: -0.32, z: -0.70, r: 0.24, len: 0.68 }, { x: -0.22, y: -0.32, z: 0.70, r: 0.24, len: 0.68 }],
+          fuse: [F(-1.84,-0.16,0.14,0.18), F(-1.38,-0.34,0.34,0.38), F(1.16,-0.34,0.34,0.38), F(1.88,0.06,0.22,0.05)]
         }
       },
       {
-        id: 'vw-golf8', name: 'Volkswagen Golf VIII', short: 'VW Golf VIII', category: 'auto', shape: 'Hatchback', year: 2022,
-        length: 4.28, width: 1.79, height: 1.49, wheelbase: 2.62, area: 2.21, cd: 0.275, cl: 0.10,
-        typicalSpeed: 120, maxSpeed: 250, typicalAlt: 0, engine: '1.5 eTSI • 110 kW (150 pk)', paint: '#2d6ea3', source: 'Fabrieksopgave',
-        summary: 'Referentie-hatchback met vlakke bodemplaat, geoptimaliseerde neus en kenmerkende brede C-stijl die overgaat in een dakrandspoiler.',
-        features: ['Gladde voorbumper & lage grille verlagen Cd naar 0.275', 'Vlakke onderzijde minimaliseert wielkastturbulentie', 'Dakrandspoiler reguleert loslating achterruit', 'Herkenbare rechte daklijn met efficiënt kielzog'],
+        id: 'an-225', name: 'Antonov An-225 Mriya', short: 'Antonov An-225', category: 'vliegtuig', shape: 'Vracht', year: 1988,
+        length: 84.00, span: 88.40, height: 18.10, area: 905.0, chord: 10.2, cd: 0.036, cl: 0.56,
+        typicalSpeed: 800, maxSpeed: 850, typicalAlt: 10000, stallAngle: 14.5, engine: '6× Progress D-18T', paint: '#f1f5f9', source: 'Gepubliceerd',
+        summary: 'Het grootste vrachtvliegtuig ooit: gigantische hoge vleugel, 6 onderhangende motoren en dubbele verticale staartvinnen op de uiteinden van de stabilo.',
+        features: ['6 turbofans (3 onder elke vleugel)', 'Dubbele verticale staartvinnen vrij van vracht-wake', 'Enorme vleugelspanwijdte van 88.4 meter', 'Grootste maximale startgewicht ooit gevlogen'],
         geo: {
-          wb: 1.72, wr: 0.29, wz: 0.77, rim: '#cbd5e1', glass: '#182b3f',
-          stations: [
-            S(-1.38,0.17,0.50,0.53,0.68,0.74,0.68), S(-1.18,0.15,0.66,0.70,0.78,0.83,0.76),
-            S(-0.62,0.15,0.74,0.80,0.81,0.84,0.76), S(-0.18,0.15,0.78,1.26,0.81,0.84,0.64),
-            S( 0.58,0.15,0.80,1.28,0.81,0.84,0.64), S( 1.08,0.15,0.80,1.23,0.79,0.81,0.61),
-            S( 1.32,0.18,0.76,0.88,0.74,0.76,0.58), S( 1.38,0.22,0.66,0.68,0.64,0.66,0.54)
-          ],
-          parts: { spoiler: 'roof', grille: 'wide' }
-        }
-      },
-      {
-        id: 'toyota-prius5', name: 'Toyota Prius (5e gen)', short: 'Toyota Prius 5', category: 'auto', shape: 'Liftback', year: 2024,
-        length: 4.60, width: 1.78, height: 1.43, wheelbase: 2.75, area: 2.16, cd: 0.24, cl: 0.04,
-        typicalSpeed: 120, maxSpeed: 190, typicalAlt: 0, engine: '2.0 Hybride • 164 kW (223 pk)', paint: '#d4d82e', source: 'Fabrieksopgave',
-        summary: 'Extreem lage wig-liftback met een uitzonderlijk vlak hellende voorruit en spitse kammback-achterzijde voor minimaal snelwegverbruik.',
-        features: ['Sterk hellende voorruit verkleint stagnatiezone', 'Top van het dak ligt precies boven de voorstoelen', 'Spitse kammback vermindert onderdruk achteraan', 'Actieve grille-kleppen en vlakke batterijbodem'],
-        geo: {
-          wb: 1.82, wr: 0.28, wz: 0.76, rim: '#94a3b8', glass: '#132638',
-          stations: [
-            S(-1.46,0.15,0.36,0.40,0.66,0.74,0.64), S(-1.18,0.14,0.56,0.60,0.78,0.82,0.74),
-            S(-0.62,0.14,0.70,0.76,0.80,0.84,0.75), S( 0.05,0.14,0.75,1.22,0.80,0.84,0.62),
-            S( 0.56,0.14,0.78,1.15,0.80,0.83,0.60), S( 1.18,0.15,0.80,0.88,0.77,0.79,0.58),
-            S( 1.42,0.19,0.76,0.80,0.68,0.70,0.54)
-          ],
-          parts: { spoiler: 'lip', grille: 'closed' }
-        }
-      },
-      {
-        id: 'tesla-m3', name: 'Tesla Model 3 Highland', short: 'Model 3 Highland', category: 'auto', shape: 'Sedan', year: 2024,
-        length: 4.72, width: 1.85, height: 1.44, wheelbase: 2.88, area: 2.22, cd: 0.219, cl: 0.04,
-        typicalSpeed: 130, maxSpeed: 260, typicalAlt: 0, engine: 'Dual Motor EV • 366 kW', paint: '#d4dce6', source: 'Fabrieksopgave',
-        summary: 'Een van de meest gestroomlijnde productiesedans dankzij de strak gesloten neus, vlakke onderzijde en doorlopende glazen dakboog.',
-        features: ['Cd van 0.219 door gesloten voorbumper', 'Doorlopende boog van voorruit naar achterruit', 'Verzonken deurgrepen & aero-wieldoppen', 'Subtiele kofferbaklip voor schone loslating'],
-        geo: {
-          wb: 1.86, wr: 0.29, wz: 0.79, rim: '#64748b', glass: '#0f2233',
-          stations: [
-            S(-1.50,0.15,0.44,0.46,0.70,0.78,0.68), S(-1.24,0.14,0.62,0.65,0.82,0.86,0.78),
-            S(-0.68,0.14,0.72,0.76,0.84,0.88,0.79), S(-0.12,0.14,0.76,1.24,0.84,0.88,0.65),
-            S( 0.56,0.14,0.79,1.22,0.84,0.88,0.64), S( 1.15,0.14,0.82,0.88,0.81,0.84,0.62),
-            S( 1.46,0.19,0.78,0.82,0.74,0.76,0.58)
-          ],
-          parts: { spoiler: 'lip', grille: 'closed', lightbarRear: true }
-        }
-      },
-      {
-        id: 'mercedes-eqs', name: 'Mercedes-Benz EQS 450+', short: 'Mercedes EQS', category: 'auto', shape: 'Sedan', year: 2023,
-        length: 5.22, width: 1.93, height: 1.51, wheelbase: 3.21, area: 2.51, cd: 0.20, cl: 0.03,
-        typicalSpeed: 130, maxSpeed: 250, typicalAlt: 0, engine: 'Elektrisch • 265 kW (360 pk)', paint: '#7b8fa6', source: 'Fabrieksopgave',
-        summary: 'Iconisch one-bow druppelprofiel uit de windtunnel van Stuttgart met de laagste seriewaarde ter wereld (Cd = 0.20).',
-        features: ['Continu one-bow daklijn houdt stroming laminair', 'Korte motorkap voorkomt onnodig drukverlies', 'Volledig gladde onderbodem zonder uitlaat', 'Groot frontaal oppervlak door luxe formaat'],
-        geo: {
-          wb: 2.02, wr: 0.30, wz: 0.82, rim: '#cbd5e1', glass: '#112436',
-          stations: [
-            S(-1.60,0.16,0.48,0.51,0.72,0.82,0.72), S(-1.32,0.14,0.68,0.72,0.84,0.90,0.82),
-            S(-0.82,0.14,0.78,1.06,0.86,0.92,0.76), S(-0.18,0.14,0.82,1.34,0.86,0.92,0.68),
-            S( 0.58,0.14,0.84,1.32,0.86,0.92,0.66), S( 1.24,0.15,0.86,0.96,0.82,0.86,0.64),
-            S( 1.56,0.20,0.80,0.84,0.74,0.78,0.58)
-          ],
-          parts: { spoiler: 'lip', grille: 'closed', lightbarRear: true }
-        }
-      },
-      {
-        id: 'bmw-m3-g80', name: 'BMW M3 Competition (G80)', short: 'BMW M3 (G80)', category: 'auto', shape: 'Sedan', year: 2023,
-        length: 4.79, width: 1.90, height: 1.43, wheelbase: 2.86, area: 2.28, cd: 0.33, cl: -0.08,
-        typicalSpeed: 180, maxSpeed: 290, typicalAlt: 0, engine: '3.0 Twin-Turbo I6 • 510 pk', paint: '#1f7a4c', source: 'Gepubliceerd',
-        summary: 'Sportsedan met opvallende verticale dubbele nierengrille voor maximale koeling, uitgeklopte wielkasten en quad-uitlaatdiffuser.',
-        features: ['Enorme dubbele nierengrille levert veel koelstroom', 'Brede spatborden & Air Curtains voor remkoeling', 'Zwarte kofferbaklip beperkt achteras-lift', 'Diepe diffuser rond 4 uitlaatpijpen'],
-        geo: {
-          wb: 1.84, wr: 0.30, wz: 0.83, rim: '#1f2937', glass: '#132436',
-          stations: [
-            S(-1.50,0.14,0.50,0.53,0.76,0.84,0.76), S(-1.22,0.13,0.68,0.72,0.88,0.92,0.82),
-            S(-0.56,0.13,0.75,0.78,0.88,0.92,0.80), S(-0.14,0.13,0.79,1.24,0.88,0.92,0.66),
-            S( 0.56,0.13,0.81,1.25,0.88,0.93,0.65), S( 1.06,0.14,0.82,0.88,0.86,0.90,0.64),
-            S( 1.48,0.16,0.79,0.82,0.80,0.84,0.62)
-          ],
-          parts: { spoiler: 'lip', grille: 'kidney', diffuser: true, quadExhaust: true, splitter: true }
-        }
-      },
-      {
-        id: 'audi-rs6-c8', name: 'Audi RS6 Avant (C8)', short: 'Audi RS6 Avant', category: 'auto', shape: 'Stationwagen', year: 2023,
-        length: 4.99, width: 1.95, height: 1.46, wheelbase: 2.93, area: 2.41, cd: 0.31, cl: -0.04,
-        typicalSpeed: 180, maxSpeed: 305, typicalAlt: 0, engine: '4.0 Twin-Turbo V8 • 600 pk', paint: '#6b7785', source: 'Gepubliceerd',
-        summary: 'Zeer brede prestatie-stationwagen met lange vlakke daklijn, dakrails, zware achterdiffuser en dakrandspoiler.',
-        features: ['Lange daklijn houdt stroming langer aangehecht', 'Brede uitgeklopte wielkasten voor 22-inch velgen', 'Functionele dakspoiler & grote diffuser', 'Dakrails voegen kleine lokale weerstand toe'],
-        geo: {
-          wb: 1.92, wr: 0.31, wz: 0.86, rim: '#94a3b8', glass: '#102132',
-          stations: [
-            S(-1.56,0.15,0.50,0.53,0.78,0.86,0.78), S(-1.26,0.13,0.68,0.72,0.90,0.95,0.86),
-            S(-0.58,0.13,0.76,0.80,0.90,0.95,0.84), S(-0.12,0.13,0.80,1.26,0.90,0.95,0.68),
-            S( 0.82,0.13,0.82,1.26,0.90,0.95,0.67), S( 1.32,0.14,0.83,1.22,0.86,0.91,0.65),
-            S( 1.54,0.16,0.79,0.84,0.82,0.86,0.64)
-          ],
-          parts: { spoiler: 'roof', roofRails: true, grille: 'wide', diffuser: true, quadExhaust: true }
-        }
-      },
-      {
-        id: 'subaru-wrx-sti', name: 'Subaru Impreza WRX STI', short: 'WRX STI', category: 'auto', shape: 'Sedan', year: 2020,
-        length: 4.59, width: 1.80, height: 1.47, wheelbase: 2.65, area: 2.24, cd: 0.36, cl: -0.22,
-        typicalSpeed: 160, maxSpeed: 255, typicalAlt: 0, engine: '2.5 Boxer Turbo • 310 pk', paint: '#1d4ed8', source: 'Schatting',
-        summary: 'Rally-icoon met prominente motorkap-luchthapper (intercooler scoop), hoge hoekige achtervleugel en gouden velgen.',
-        features: ['Grote hood-scoop drukt lucht naar top-mount intercooler', 'Hoge hoekige achtervleugel levert stabiliteit', 'Duidelijke drag-toename door scoop & vleugel', 'Diffuser met 4 ronde rally-einddempers'],
-        geo: {
-          wb: 1.72, wr: 0.29, wz: 0.78, rim: '#eab308', glass: '#132436',
-          stations: [
-            S(-1.42,0.16,0.52,0.56,0.72,0.78,0.70), S(-1.14,0.14,0.68,0.72,0.82,0.86,0.78),
-            S(-0.56,0.14,0.76,0.80,0.82,0.86,0.78), S(-0.14,0.14,0.80,1.26,0.82,0.86,0.64),
-            S( 0.56,0.14,0.82,1.25,0.82,0.86,0.63), S( 1.06,0.15,0.83,0.87,0.79,0.82,0.62),
-            S( 1.40,0.18,0.80,0.83,0.74,0.78,0.60)
-          ],
-          parts: { scoop: true, wing: 'rally', diffuser: true, quadExhaust: true, grille: 'wide' }
-        }
-      },
-      {
-        id: 'vw-id-buzz', name: 'Volkswagen ID. Buzz', short: 'VW ID. Buzz', category: 'auto', shape: 'MPV / Bus', year: 2024,
-        length: 4.71, width: 1.99, height: 1.93, wheelbase: 2.99, area: 3.18, cd: 0.285, cl: 0.14,
-        typicalSpeed: 110, maxSpeed: 145, typicalAlt: 0, engine: 'Elektrisch • 150 kW (204 pk)', paint: '#eab308', source: 'Fabrieksopgave',
-        summary: 'Moderne retro-bus met opmerkelijk lage Cd (0.285) voor een busje, maar een groot frontaal oppervlak (3.18 m²).',
-        features: ['Zeer korte stompe neus verlaagt wielbasis-verlies', 'Opvallend lage Cd voor een bijna verticale achterkant', 'Groot frontaal oppervlak domineert snelwegverbruik', 'Afgeronde A-stijlen drukken windgeruis'],
-        geo: {
-          wb: 1.92, wr: 0.32, wz: 0.86, rim: '#e2e8f0', glass: '#13283d',
-          stations: [
-            S(-1.52,0.20,0.76,0.82,0.76,0.88,0.80), S(-1.30,0.18,0.88,1.22,0.88,0.96,0.84),
-            S(-0.88,0.18,0.94,1.64,0.90,0.96,0.80), S( 0.00,0.18,0.95,1.68,0.90,0.96,0.80),
-            S( 1.24,0.18,0.95,1.66,0.90,0.96,0.80), S( 1.48,0.22,0.92,1.56,0.84,0.90,0.76),
-            S( 1.54,0.24,0.88,1.02,0.78,0.84,0.72)
-          ],
-          parts: { spoiler: 'roof', grille: 'closed', lightbarRear: true }
-        }
-      },
-      {
-        id: 'mb-g63', name: 'Mercedes-Benz G 63 AMG (W463)', short: 'Mercedes G 63', category: 'auto', shape: 'SUV', year: 2023,
-        length: 4.87, width: 1.98, height: 1.97, wheelbase: 2.89, area: 3.35, cd: 0.54, cl: 0.22,
-        typicalSpeed: 120, maxSpeed: 220, typicalAlt: 0, engine: '4.0 Twin-Turbo V8 • 585 pk', paint: '#1f2937', source: 'Gepubliceerd',
-        summary: 'Aerodynamisch tegenbeeld: vlakke rechtopstaande voorruit, blokkige spatborden en reservewiel zorgen voor een enorme Cd van 0.54.',
-        features: ['Cd = 0.54 en A = 3.35 m² (Cd·A ≈ 1.81 m²!)', 'Vlakke voorruit creëert maximale stagnatiedruk', 'Uitstekende spatborden & side-pipes verstoren flank', 'Massief lagedruk-kielzog achter reservewiel'],
-        geo: {
-          wb: 1.84, wr: 0.35, wz: 0.88, rim: '#111827', glass: '#1a2d40',
-          stations: [
-            S(-1.52,0.28,0.98,1.00,0.86,0.94,0.88), S(-1.12,0.26,1.02,1.06,0.94,0.98,0.92),
-            S(-0.56,0.26,1.04,1.06,0.94,0.98,0.92), S(-0.32,0.26,1.06,1.72,0.94,0.98,0.88),
-            S( 1.24,0.26,1.06,1.72,0.94,0.98,0.88), S( 1.48,0.28,1.04,1.68,0.92,0.96,0.86)
-          ],
-          parts: { spareWheel: true, sidePipes: true, grille: 'wide' }
-        }
-      },
-      {
-        id: 'range-rover-l460', name: 'Range Rover (L460)', short: 'Range Rover', category: 'auto', shape: 'SUV', year: 2023,
-        length: 5.05, width: 2.00, height: 1.87, wheelbase: 3.00, area: 3.25, cd: 0.30, cl: 0.14,
-        typicalSpeed: 120, maxSpeed: 240, typicalAlt: 0, engine: '4.4 Twin-Turbo V8 • 530 pk', paint: '#3c5249', source: 'Fabrieksopgave',
-        summary: 'Indrukwekkend lage Cd (0.30) voor een grote luxe SUV door verzonken ruiten en deurgrepen, maar het frontale oppervlak blijft gigantisch.',
-        features: ['Verzonken raamstijlen geven zwevend-dak effect', 'Actieve luchtvering verlaagt op snelwegsnelheid', 'Cd = 0.30 is uitzonderlijk goed voor een L460', 'Enorm frontaal oppervlak (3.25 m²) blijft bepalend'],
-        geo: {
-          wb: 1.94, wr: 0.34, wz: 0.88, rim: '#cbd5e1', glass: '#0e1d2d',
-          stations: [
-            S(-1.58,0.24,0.84,0.88,0.82,0.92,0.86), S(-1.26,0.22,0.94,0.98,0.92,0.98,0.92),
-            S(-0.62,0.22,0.98,1.02,0.92,0.98,0.92), S(-0.18,0.22,1.00,1.58,0.92,0.98,0.84),
-            S( 1.18,0.22,1.02,1.55,0.92,0.98,0.82), S( 1.50,0.24,0.98,1.42,0.88,0.94,0.78),
-            S( 1.58,0.26,0.94,1.00,0.82,0.88,0.76)
-          ],
-          parts: { spoiler: 'roof', grille: 'wide' }
-        }
-      },
-      {
-        id: 'ford-f150-raptor', name: 'Ford F-150 Raptor', short: 'F-150 Raptor', category: 'auto', shape: 'Pick-up', year: 2023,
-        length: 5.91, width: 2.20, height: 2.03, wheelbase: 3.69, area: 3.80, cd: 0.44, cl: 0.22,
-        typicalSpeed: 110, maxSpeed: 190, typicalAlt: 0, engine: '3.5 EcoBoost V6 • 450 pk', paint: '#ea580c', source: 'Schatting',
-        summary: 'Crew-cab pick-up met massieve grille en open laadbak. De open laadbak fungeert als reusachtige wervelval die luchtweerstand opjaagt.',
-        features: ['Open laadbak creëert sterke recirculatiewervel', 'Extreem frontaal oppervlak (3.80 m²)', 'Hoge terreinbanden geven hoge onderbodemturbulentie', 'Tonneau-cover kan verbruik met ~5% verbeteren'],
-        geo: {
-          wb: 2.15, wr: 0.36, wz: 0.94, rim: '#1e293b', glass: '#132436',
-          stations: [
-            S(-1.72,0.28,0.94,0.98,0.88,0.98,0.92), S(-1.32,0.26,1.04,1.08,0.98,1.06,1.00),
-            S(-0.78,0.26,1.06,1.10,0.98,1.06,1.00), S(-0.46,0.26,1.08,1.68,0.98,1.06,0.90),
-            S( 0.38,0.26,1.08,1.68,0.98,1.06,0.90), S( 0.48,0.26,1.06,1.08,0.96,1.04,0.96),
-            S( 1.66,0.28,1.06,1.08,0.96,1.04,0.96)
-          ],
-          parts: { truckBed: true, grille: 'wide' }
-        }
-      },
-      {
-        id: 'mazda-mx5-nd', name: 'Mazda MX-5 (ND)', short: 'Mazda MX-5 ND', category: 'auto', shape: 'Roadster', year: 2023,
-        length: 3.92, width: 1.74, height: 1.23, wheelbase: 2.31, area: 1.79, cd: 0.31, cl: 0.08,
-        typicalSpeed: 120, maxSpeed: 220, typicalAlt: 0, engine: '2.0 Skyactiv-G • 184 pk', paint: '#b91c1c', source: 'Gepubliceerd',
-        summary: 'Vederlichte, compacte roadster met lange ronde motorkap en extreem klein frontaal oppervlak (1.79 m²).',
-        features: ['Zeer klein frontaal oppervlak (1.79 m²)', 'Open cockpit geeft extra turbulentie bij open dak', 'Korte achterkant met subtiele lipspoiler', 'Laag zwaartepunt minimaliseert rol-effecten'],
-        geo: {
-          wb: 1.60, wr: 0.27, wz: 0.74, rim: '#334155', glass: '#183047',
-          stations: [
-            S(-1.32,0.14,0.40,0.43,0.62,0.72,0.64), S(-1.00,0.13,0.58,0.62,0.74,0.80,0.72),
-            S(-0.22,0.13,0.68,0.72,0.76,0.80,0.72), S( 0.05,0.13,0.70,1.06,0.76,0.80,0.60),
-            S( 0.56,0.13,0.72,1.04,0.76,0.80,0.58), S( 0.96,0.14,0.74,0.78,0.74,0.76,0.58),
-            S( 1.28,0.17,0.70,0.72,0.66,0.70,0.54)
-          ],
-          parts: { spoiler: 'lip', grille: 'wide', openTop: true }
-        }
-      },
-      {
-        id: 'ford-mustang-s650', name: 'Ford Mustang GT (S650)', short: 'Mustang GT S650', category: 'auto', shape: 'Sportwagen', year: 2024,
-        length: 4.81, width: 1.92, height: 1.40, wheelbase: 2.72, area: 2.21, cd: 0.33, cl: -0.06,
-        typicalSpeed: 160, maxSpeed: 250, typicalAlt: 0, engine: '5.0 Coyote V8 • 446 pk', paint: '#1e3a8a', source: 'Schatting',
-        summary: 'Klassieke fastback-proporties met een lange gespierde motorkap, teruggeplaatste cabine en scherp aflopende achterruit.',
-        features: ['Lange motorkap met functionele hitte-afvoer', 'Fastback daklijn sluit stroming strak aan', 'Subtiele achterlip en quad-uitlaten', 'Brede grille voor grote V8-koelradiator'],
-        geo: {
-          wb: 1.78, wr: 0.30, wz: 0.84, rim: '#475569', glass: '#112233',
-          stations: [
-            S(-1.54,0.15,0.48,0.52,0.74,0.84,0.76), S(-1.18,0.13,0.66,0.70,0.86,0.92,0.84),
-            S(-0.32,0.13,0.74,0.78,0.86,0.92,0.82), S( 0.08,0.13,0.78,1.20,0.86,0.92,0.64),
-            S( 0.62,0.13,0.80,1.16,0.86,0.92,0.63), S( 1.24,0.14,0.82,0.86,0.82,0.86,0.64),
-            S( 1.52,0.17,0.78,0.81,0.78,0.82,0.60)
-          ],
-          parts: { spoiler: 'lip', grille: 'wide', diffuser: true, quadExhaust: true }
-        }
-      },
-      {
-        id: 'corvette-c8', name: 'Chevrolet Corvette C8 Stingray', short: 'Corvette C8', category: 'auto', shape: 'Sportwagen', year: 2023,
-        length: 4.63, width: 1.93, height: 1.23, wheelbase: 2.72, area: 2.02, cd: 0.32, cl: -0.25,
-        typicalSpeed: 200, maxSpeed: 312, typicalAlt: 0, engine: '6.2 LT2 V8 • 495 pk', paint: '#0284c7', source: 'Gepubliceerd',
-        summary: 'Middenmotor sportwagen met scherpe wig-neus, grote zij-inlaten (boemerang) voor de V8 en een compacte achtervleugel.',
-        features: ['Lage neus & voor-splitter beperken lift vooraan', 'Grote zij-inlaten voeden V8 achter de stoelen', 'Achtervleugel + vlakke vloer voor track-stabiliteit', 'Scherpe achterkant genereert schoon kielzog'],
-        geo: {
-          wb: 1.80, wr: 0.29, wz: 0.85, rim: '#1e293b', glass: '#0e2133',
-          stations: [
-            S(-1.50,0.12,0.34,0.38,0.72,0.82,0.72), S(-1.14,0.11,0.52,0.56,0.86,0.92,0.80),
-            S(-0.52,0.11,0.62,0.66,0.86,0.92,0.80), S(-0.08,0.11,0.66,1.08,0.86,0.94,0.60),
-            S( 0.56,0.11,0.72,1.04,0.88,0.94,0.60), S( 1.24,0.12,0.76,0.80,0.84,0.90,0.64),
-            S( 1.48,0.16,0.72,0.76,0.78,0.82,0.60)
-          ],
-          parts: { wing: 'gt', sideIntakes: true, splitter: true, diffuser: true, quadExhaust: true }
-        }
-      },
-      {
-        id: 'ferrari-f40', name: 'Ferrari F40', short: 'Ferrari F40', category: 'auto', shape: 'Supercar', year: 1989,
-        length: 4.36, width: 1.97, height: 1.12, wheelbase: 2.45, area: 1.84, cd: 0.34, cl: -0.28,
-        typicalSpeed: 240, maxSpeed: 324, typicalAlt: 0, engine: '2.9 Twin-Turbo V8 • 478 pk', paint: '#dc2626', source: 'Gepubliceerd',
-        summary: 'Legendarische 80s-wig met NACA-luchtinlaten, extreem lage neus en de iconische geïntegreerde vierkante box-achtervleugel.',
-        features: ['Extreem lage wigvorm voor lage weerstand (1.84 m²)', 'Iconische NACA-ducts koelen olie & intercoolers', 'Grote box-achtervleugel stabiliseert boven 300 km/u', 'Vlakke koolstof-onderzijde met vroege diffuser'],
-        geo: {
-          wb: 1.66, wr: 0.28, wz: 0.86, rim: '#d1d5db', glass: '#1a2634',
-          stations: [
-            S(-1.44,0.12,0.32,0.35,0.76,0.84,0.78), S(-1.08,0.11,0.48,0.52,0.88,0.94,0.86),
-            S(-0.46,0.11,0.56,0.60,0.88,0.94,0.84), S(-0.02,0.11,0.60,1.02,0.88,0.96,0.62),
-            S( 0.56,0.11,0.66,0.96,0.90,0.96,0.64), S( 1.24,0.12,0.72,0.76,0.88,0.94,0.72),
-            S( 1.44,0.16,0.68,0.72,0.84,0.90,0.70)
-          ],
-          parts: { wing: 'f40box', sideIntakes: true, diffuser: true, splitter: true }
-        }
-      },
-      {
-        id: 'lambo-aventador', name: 'Lamborghini Aventador LP700-4', short: 'Aventador', category: 'auto', shape: 'Supercar', year: 2015,
-        length: 4.78, width: 2.03, height: 1.14, wheelbase: 2.70, area: 1.96, cd: 0.35, cl: -0.35,
-        typicalSpeed: 260, maxSpeed: 350, typicalAlt: 0, engine: '6.5 V12 • 700 pk', paint: '#f97316', source: 'Schatting',
-        summary: 'Scherp gehoekte stealth-wig met hexagonale neusinlaten en een extreem laag dak van slechts 1.14 meter hoog.',
-        features: ['Ultralage 1.14 m daklijn snijdt scherp door lucht', 'Hoekige zij-inlaten voor V12-warmtewisselaars', 'Actieve achterspoiler klapt uit boven 130 km/u', 'Grote diffuser compenseert afwezigheid vaste vleugel'],
-        geo: {
-          wb: 1.82, wr: 0.29, wz: 0.89, rim: '#111827', glass: '#0e1d2e',
-          stations: [
-            S(-1.58,0.11,0.30,0.33,0.78,0.88,0.76), S(-1.14,0.10,0.48,0.52,0.92,0.98,0.86),
-            S(-0.46,0.10,0.56,0.60,0.94,1.00,0.86), S( 0.00,0.10,0.62,1.02,0.94,1.00,0.58),
-            S( 0.62,0.10,0.68,0.92,0.94,1.00,0.62), S( 1.32,0.11,0.72,0.76,0.90,0.96,0.66),
-            S( 1.54,0.15,0.68,0.72,0.84,0.88,0.64)
-          ],
-          parts: { spoiler: 'lip', sideIntakes: true, splitter: true, diffuser: true }
-        }
-      },
-      {
-        id: 'mclaren-p1', name: 'McLaren P1', short: 'McLaren P1', category: 'auto', shape: 'Hypercar', year: 2015,
-        length: 4.59, width: 1.95, height: 1.19, wheelbase: 2.67, area: 1.94, cd: 0.34, cl: -0.95,
-        typicalSpeed: 240, maxSpeed: 350, typicalAlt: 0, engine: '3.8 V8 Hybride • 916 pk', paint: '#f59e0b', source: 'Gepubliceerd',
-        summary: 'Druppelvormige cockpitkoepel met diepe boemerang-luchtkanalen in de deuren en een hoge hydraulische achtervleugel.',
-        features: ['Actieve achtervleugel levert > 600 kg downforce', 'DRS-functie vlakt vleugel af op rechte stukken', 'Diepe zijtunnels sturen lucht naar achterdiffuser', 'Druppelkoepel minimaliseert achterwaarts kielzog'],
-        geo: {
-          wb: 1.78, wr: 0.29, wz: 0.85, rim: '#1f2937', glass: '#0c1c2c',
-          stations: [
-            S(-1.50,0.11,0.34,0.38,0.74,0.84,0.74), S(-1.12,0.10,0.52,0.56,0.88,0.94,0.82),
-            S(-0.48,0.10,0.58,0.64,0.84,0.92,0.76), S(-0.04,0.10,0.64,1.06,0.84,0.92,0.54),
-            S( 0.54,0.10,0.68,0.98,0.88,0.94,0.56), S( 1.24,0.11,0.70,0.74,0.86,0.92,0.62),
-            S( 1.48,0.15,0.66,0.70,0.78,0.82,0.58)
-          ],
-          parts: { wing: 'swan', sideIntakes: true, splitter: true, diffuser: true }
-        }
-      },
-      {
-        id: 'bugatti-chiron', name: 'Bugatti Chiron', short: 'Bugatti Chiron', category: 'auto', shape: 'Hypercar', year: 2022,
-        length: 4.54, width: 2.04, height: 1.21, wheelbase: 2.71, area: 2.07, cd: 0.36, cl: -0.38,
-        typicalSpeed: 300, maxSpeed: 420, typicalAlt: 0, engine: '8.0 W16 Quad-Turbo • 1500 pk', paint: '#1d4ed8', source: 'Fabrieksopgave',
-        summary: 'Hypercar voor 400+ km/u met hoefijzergrille, iconische C-lijn koelinlaat en hydraulische achtervleugel die ook als luchtrem werkt.',
-        features: ['Enorme koelstroom voor 1500 pk W16-motor', 'Top Speed-sleutel verlaagt vleugel voor lage Cd', 'Achtervleugel werkt bij remmen als luchtrem', 'Vermogen schaalt met v³ (400 km/u is extreem)'],
-        geo: {
-          wb: 1.80, wr: 0.30, wz: 0.90, rim: '#cbd5e1', glass: '#0e2030',
-          stations: [
-            S(-1.48,0.12,0.40,0.44,0.78,0.88,0.80), S(-1.12,0.11,0.58,0.62,0.94,1.00,0.90),
-            S(-0.46,0.11,0.66,0.70,0.94,1.00,0.88), S(-0.02,0.11,0.70,1.08,0.94,1.00,0.64),
-            S( 0.56,0.11,0.74,1.04,0.96,1.02,0.66), S( 1.22,0.12,0.76,0.80,0.92,0.98,0.70),
-            S( 1.46,0.16,0.72,0.76,0.86,0.92,0.68)
-          ],
-          parts: { wing: 'gt', sideIntakes: true, grille: 'horseshoe', diffuser: true, lightbarRear: true }
-        }
-      },
-      {
-        id: 'porsche-gt3rs', name: 'Porsche 911 GT3 RS (992)', short: '911 GT3 RS', category: 'auto', shape: 'Sportwagen', year: 2023,
-        length: 4.57, width: 1.90, height: 1.32, wheelbase: 2.46, area: 2.09, cd: 0.39, cl: -1.25,
-        typicalSpeed: 200, maxSpeed: 296, typicalAlt: 0, engine: '4.0 Boxer I6 • 525 pk', paint: '#e2e8f0', source: 'Fabrieksopgave',
-        summary: 'Circuit-wapen met kenmerkende aflopende 911-daklijn, open spatbordlouvers en een ENORME zwanenhals-achtervleugel met DRS.',
-        features: ['Enorme zwanenhalsvleugel levert 860 kg DF bij 285 km/u', 'Grote centrale radiator i.p.v. kofferbak voorin', 'Louvers op voorschermen ontlasten wielkastdruk', 'Hogere Cd (0.39) door bewuste downforce-keuze'],
-        geo: {
-          wb: 1.66, wr: 0.30, wz: 0.86, rim: '#dc2626', glass: '#0f2030',
-          stations: [
-            S(-1.46,0.12,0.40,0.44,0.74,0.84,0.74), S(-1.14,0.11,0.58,0.62,0.86,0.92,0.82),
-            S(-0.56,0.11,0.66,0.70,0.86,0.92,0.80), S(-0.08,0.11,0.70,1.16,0.86,0.92,0.60),
-            S( 0.48,0.11,0.72,1.12,0.88,0.94,0.60), S( 1.06,0.12,0.74,0.80,0.88,0.94,0.64),
-            S( 1.44,0.15,0.70,0.74,0.82,0.86,0.62)
-          ],
-          parts: { wing: 'gt3rs', splitter: true, diffuser: true, sideIntakes: true, grille: 'wide' }
-        }
-      },
-      {
-        id: 'f1-modern', name: 'Moderne Formule 1-raceauto (Red Bull)', short: 'Formule 1', category: 'auto', shape: 'F1', year: 2025,
-        length: 5.50, width: 2.00, height: 0.95, wheelbase: 3.60, area: 1.50, cd: 0.92, cl: -3.10,
-        typicalSpeed: 280, maxSpeed: 360, typicalAlt: 0, engine: '1.6 V6 Turbo Hybride • ~1000 pk', paint: '#1e3a8a', source: 'Schatting',
-        summary: 'Pure aerodynamica op wielen: open wielen, smalle neuskegel, meerdelige voorvleugel, halo, diepe sidepods, sharkfin en DRS-achtervleugel.',
-        features: ['Open wielen veroorzaken ~40% van de totale weerstand', 'Venturi-vloer wekt enorme ground-effect zuiging op', 'Halo & sharkfin geleiden lucht naar achtervleugel', 'Zeer zwaar turbulent kielzog (dirty air)'],
-        geo: { isF1: true, rim: '#ef4444' }
-      },
-
-      // ===================== 23 VLIEGTUIGEN =====================
-      {
-        id: 'cessna-172', name: 'Cessna 172 Skyhawk', short: 'Cessna 172', category: 'vliegtuig', shape: 'Prop', year: 2020,
-        length: 8.28, span: 11.0, height: 2.72, area: 16.2, chord: 1.5, cd: 0.032, cl: 0.45,
-        typicalSpeed: 220, maxSpeed: 320, typicalAlt: 2000, stallAngle: 15, engine: 'Lycoming IO-360 • 180 pk', paint: '#e2e8f0', source: 'Gepubliceerd',
-        summary: 'Wereldwijd bekendste lesvliegtuig. Hoogdekker met vleugelstijlen (struts) en vast driepuntslandingsgestel.',
-        features: ['Vast landingsgestel & stijlen verhogen Cd (0.032)', 'Rechte vleugel overtrekt heel gemoedelijk bij ~15°', 'Hoogdekker biedt uitstekend zicht & stabiliteit', 'Lage snelheid houdt Reynoldsgetal bescheiden'],
-        geo: {
-          wingPos: 'high', wingSweep: 0.04, chordR: 0.48, chordT: 0.36, span: 2.8, dihedral: 0.05, winglet: 'none',
-          tail: 'conventional', struts: true, fixedGear: true,
-          props: [{ x: -1.42, y: 0.0, z: 0, blades: 2, r: 0.48 }],
-          fuse: [F(-1.38,-0.16,0.16,0.22), F(-0.92,-0.22,0.22,0.34), F(-0.42,-0.24,0.40,0.42), F(0.32,-0.24,0.36,0.38), F(1.12,-0.08,0.14,0.18), F(1.38,-0.02,0.08,0.08)]
-        }
-      },
-      {
-        id: 'piper-pa28', name: 'Piper PA-28 Cherokee', short: 'Piper PA-28', category: 'vliegtuig', shape: 'Prop', year: 2018,
-        length: 7.25, span: 10.7, height: 2.25, area: 15.8, chord: 1.5, cd: 0.030, cl: 0.44,
-        typicalSpeed: 230, maxSpeed: 310, typicalAlt: 2200, stallAngle: 14.5, engine: 'Lycoming O-360 • 180 pk', paint: '#f1f5f9', source: 'Schatting',
-        summary: 'Eenvoudige vrijdragende laagdekker zonder externe vleugelstutten, wat iets minder interferentieweerstand geeft dan een Cessna.',
-        features: ['Laagdekker zonder vleugelstutten verlaagt drag', 'Vast landingsgestel met gestroomlijnde wielkappen', 'Rechte herkenbare vleugelvorm', 'Compacte stabiele staartconfiguratie'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.04, chordR: 0.50, chordT: 0.36, span: 2.75, dihedral: 0.09, winglet: 'none',
-          tail: 'conventional', fixedGear: true,
-          props: [{ x: -1.36, y: 0.0, z: 0, blades: 2, r: 0.46 }],
-          fuse: [F(-1.32,-0.16,0.15,0.22), F(-0.88,-0.22,0.22,0.34), F(-0.36,-0.22,0.38,0.40), F(0.35,-0.20,0.30,0.34), F(1.08,-0.08,0.12,0.16), F(1.32,-0.02,0.08,0.08)]
-        }
-      },
-      {
-        id: 'extra-330sc', name: 'Extra 330SC', short: 'Extra 330SC', category: 'vliegtuig', shape: 'Prop', year: 2021,
-        length: 6.70, span: 7.5, height: 2.62, area: 9.8, chord: 1.3, cd: 0.029, cl: 0.25,
-        typicalSpeed: 330, maxSpeed: 420, typicalAlt: 1000, stallAngle: 16, engine: 'Lycoming AEIO-580 • 315 pk', paint: '#ef4444', source: 'Schatting',
-        summary: 'Puur kunstvliegvliegtuig: symmetrisch middendekker-profiel voor identieke vliegeigenschappen rechtop én op de kop.',
-        features: ['Symmetrisch vleugelprofiel voor rugvlucht', 'Grote 3-blads propeller & korte gedrongen romp', 'Enorme roervlakken voor extreme rolsnelheid', 'Staartwiel-configuratie bespaart gewicht'],
-        geo: {
-          wingPos: 'mid', wingSweep: 0.02, chordR: 0.56, chordT: 0.26, span: 2.3, dihedral: 0, winglet: 'none',
-          tail: 'conventional', fixedGear: true,
-          props: [{ x: -1.36, y: 0.0, z: 0, blades: 3, r: 0.50 }],
-          fuse: [F(-1.30,-0.18,0.18,0.22), F(-0.78,-0.22,0.24,0.30), F(-0.18,-0.22,0.36,0.30), F(0.55,-0.14,0.22,0.20), F(1.26,-0.04,0.08,0.08)]
-        }
-      },
-      {
-        id: 'spitfire-ix', name: 'Supermarine Spitfire Mk IX', short: 'Spitfire Mk IX', category: 'vliegtuig', shape: 'Prop', year: 1943,
-        length: 9.47, span: 11.2, height: 3.48, area: 22.5, chord: 2.0, cd: 0.021, cl: 0.35,
-        typicalSpeed: 540, maxSpeed: 660, typicalAlt: 6500, stallAngle: 15, engine: 'Rolls-Royce Merlin 66 V12', paint: '#5b6650', source: 'Gepubliceerd',
-        summary: 'Aerodynamisch meesterwerk uit WO II: de dunne elliptische vleugel minimaliseerde geïnduceerde weerstand bijna tot het theoretische minimum.',
-        features: ['Iconische elliptische vleugel (minimale tipwervels)', 'Lange slanke V12-neus met kinradiator', 'Intrekbaar landingsgestel voor hoge kruissnelheid', '4-blads propeller & compacte bubbelcanopy'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.06, chordR: 0.68, chordT: 0.14, span: 2.95, dihedral: 0.10, elliptical: true, winglet: 'none',
-          tail: 'conventional', retractable: true,
-          props: [{ x: -1.62, y: 0.0, z: 0, blades: 4, r: 0.54 }],
-          fuse: [F(-1.54,-0.16,0.16,0.18), F(-0.88,-0.24,0.24,0.28), F(-0.18,-0.26,0.38,0.30), F(0.65,-0.16,0.24,0.20), F(1.42,-0.06,0.10,0.08)]
-        }
-      },
-      {
-        id: 'bonanza-v35', name: 'Beechcraft Bonanza V35', short: 'Bonanza V35', category: 'vliegtuig', shape: 'Prop', year: 1978,
-        length: 8.05, span: 10.2, height: 2.31, area: 16.8, chord: 1.65, cd: 0.025, cl: 0.40,
-        typicalSpeed: 315, maxSpeed: 380, typicalAlt: 3000, stallAngle: 14.5, engine: 'Continental IO-520 • 285 pk', paint: '#fef3c7', source: 'Schatting',
-        summary: 'Legendarisch sportvliegtuig herkenbaar aan de unieke V-staart die een verticaal kielvlak en horizontaal stabilo combineert.',
-        features: ['Iconische V-staart verlaagt natte oppervlakte', 'Intrekbaar landingsgestel voor snelle kruisvlucht', 'Vrijdragende laagdekker met schone overgang', 'Efficiënte neuspropeller met grote spinner'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.05, chordR: 0.48, chordT: 0.28, span: 2.85, dihedral: 0.10, winglet: 'none',
-          tail: 'v-tail', retractable: true,
-          props: [{ x: -1.44, y: 0.0, z: 0, blades: 3, r: 0.46 }],
-          fuse: [F(-1.38,-0.18,0.18,0.22), F(-0.88,-0.22,0.24,0.32), F(-0.22,-0.22,0.38,0.36), F(0.56,-0.16,0.24,0.24), F(1.32,-0.04,0.08,0.08)]
-        }
-      },
-      {
-        id: 'asw-28', name: 'Schleicher ASW 28', short: 'ASW 28 Zwever', category: 'vliegtuig', shape: 'Zweefvliegtuig', year: 2010,
-        length: 6.58, span: 15.0, height: 1.30, area: 10.5, chord: 0.70, cd: 0.012, cl: 0.65,
-        typicalSpeed: 120, maxSpeed: 270, typicalAlt: 1500, stallAngle: 14, engine: 'Geen (puur zweefvliegtuig)', paint: '#f8fafc', source: 'Gepubliceerd',
-        summary: 'Aerodynamische puurheid: een extreem slanke vleugel (AR ≈ 21.4) en T-staart minimaliseren de geïnduceerde weerstand tot bijna nul.',
-        features: ['Glijgetal (L/D) rond 45:1 in rustige lucht', 'Ultraslanke laminaire vleugels met opstaande winglets', 'Hoge T-staart blijft uit vleugel-kielzog', 'Geen motor of propeller voor maximale stilte'],
-        geo: {
-          wingPos: 'mid', wingSweep: 0.03, chordR: 0.24, chordT: 0.12, span: 4.35, dihedral: 0.08, winglet: 'blended',
-          tail: 't-tail', retractable: true,
-          fuse: [F(-1.38,-0.09,0.09,0.10), F(-0.78,-0.12,0.18,0.18), F(-0.08,-0.12,0.18,0.18), F(0.75,-0.06,0.08,0.08), F(1.36,-0.02,0.05,0.04)]
-        }
-      },
-      {
-        id: 'atr-72', name: 'ATR 72-600', short: 'ATR 72-600', category: 'vliegtuig', shape: 'Turboprop', year: 2021,
-        length: 27.17, span: 27.05, height: 7.65, area: 61.0, chord: 2.25, cd: 0.030, cl: 0.55,
-        typicalSpeed: 510, maxSpeed: 610, typicalAlt: 6000, stallAngle: 15, engine: '2× PW127XT Turboprop', paint: '#e2e8f0', source: 'Gepubliceerd',
-        summary: 'Regionale hoogdekker-turboprop met twee grote 6-blads propellers en een slanke rechte vleugel (AR = 12) voor lage kosten.',
-        features: ['Hoge vleugelslankheid (AR = 12.0) voor efficiënte klim', 'Hoogdekker geeft veel speling voor grote propellers', 'Hoge T-staart blijft vrij van propwash', 'Geen golfweerstand door gematigd tempo'],
-        geo: {
-          wingPos: 'high', wingSweep: 0.06, chordR: 0.44, chordT: 0.22, span: 3.3, dihedral: 0.0, winglet: 'none',
-          tail: 't-tail', retractable: true,
-          props: [{ x: -0.58, y: 0.22, z: -0.68, blades: 6, r: 0.40 }, { x: -0.58, y: 0.22, z: 0.68, blades: 6, r: 0.40 }],
-          engines: [{ x: -0.22, y: 0.22, z: -0.68, r: 0.12, len: 0.62 }, { x: -0.22, y: 0.22, z: 0.68, r: 0.12, len: 0.62 }],
-          fuse: [F(-1.62,-0.16,0.12,0.16), F(-1.26,-0.28,0.28,0.32), F(0.86,-0.28,0.28,0.32), F(1.62,0.06,0.22,0.08)]
-        }
-      },
-      {
-        id: 'pilatus-pc12', name: 'Pilatus PC-12 NGX', short: 'Pilatus PC-12', category: 'vliegtuig', shape: 'Turboprop', year: 2023,
-        length: 14.40, span: 16.28, height: 4.26, area: 25.8, chord: 1.6, cd: 0.026, cl: 0.48,
-        typicalSpeed: 530, maxSpeed: 620, typicalAlt: 8500, stallAngle: 15, engine: 'PT6E-67XP Turboprop', paint: '#94a3b8', source: 'Schatting',
-        summary: 'Zeer efficiënte eenmotorige turboprop met lange spitse neus, opstaande winglets en een hoge T-staart.',
-        features: ['Slanke drukromp & grote eenmotorige propeller', 'Hoge T-staart houdt hoogteroer in schone lucht', 'Opstaande winglets drukken geïnduceerde weerstand', 'Ideaal voor korte banen en middelhoge vlucht'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.06, chordR: 0.40, chordT: 0.22, span: 3.1, dihedral: 0.09, winglet: 'blended',
-          tail: 't-tail', retractable: true,
-          props: [{ x: -1.62, y: 0.0, z: 0, blades: 5, r: 0.44 }],
-          fuse: [F(-1.56,-0.14,0.14,0.14), F(-1.02,-0.24,0.24,0.28), F(0.58,-0.24,0.28,0.28), F(1.48,0.02,0.16,0.08)]
-        }
-      },
-      {
-        id: 'gulfstream-g650', name: 'Gulfstream G650ER', short: 'Gulfstream G650', category: 'vliegtuig', shape: 'Airliner', year: 2022,
-        length: 30.41, span: 30.36, height: 7.72, area: 119.2, chord: 3.9, cd: 0.021, cl: 0.44,
-        typicalSpeed: 955, maxSpeed: 1120, typicalAlt: 13500, stallAngle: 14, engine: '2× Rolls-Royce BR725', paint: '#f1f5f9', source: 'Gepubliceerd',
-        summary: 'Ultrasnelle zakenjet die hoog boven het verkeer (13.5 km) cruist rond Mach 0.90 dankzij een gladde, schone vleugel.',
-        features: ['Motoren aan de achterromp laten vleugel schoon', 'Hoge T-staart voorkomt interferentie met jet-wake', 'Zeer lage Cd (0.021) door strakke rompdoorsnede', 'Kruishoogte 13.5 km verlaagt luchtdichtheid ρ sterk'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.72, chordR: 0.56, chordT: 0.16, span: 2.9, dihedral: 0.07, winglet: 'blended',
-          tail: 't-tail', retractable: true,
-          engines: [{ x: 0.88, y: 0.12, z: -0.44, r: 0.15, len: 0.68 }, { x: 0.88, y: 0.12, z: 0.44, r: 0.15, len: 0.68 }],
-          fuse: [F(-1.72,-0.12,0.10,0.12), F(-1.32,-0.24,0.26,0.26), F(0.95,-0.24,0.26,0.26), F(1.72,0.06,0.20,0.07)]
-        }
-      },
-      {
-        id: 'embraer-e195-e2', name: 'Embraer E195-E2', short: 'Embraer E195-E2', category: 'vliegtuig', shape: 'Airliner', year: 2022,
-        length: 41.50, span: 35.10, height: 10.90, area: 103.0, chord: 3.1, cd: 0.026, cl: 0.50,
-        typicalSpeed: 820, maxSpeed: 940, typicalAlt: 10500, stallAngle: 14.5, engine: '2× PW1900G Turbofan', paint: '#dbeafe', source: 'Schatting',
-        summary: 'Moderne regionale twinjet met een opvallend slanke vleugel (AR = 12) en achterwaarts gebogen raked wingtips.',
-        features: ['Slanke vleugel (AR = 12.0) voor een passagiersjet', 'Raked wingtips i.p.v. verticale winglets', 'Grote high-bypass motoren onder de vleugel', 'Compacte 2+2 cabine geeft lage frontale weerstand'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.62, chordR: 0.54, chordT: 0.14, span: 3.15, dihedral: 0.09, winglet: 'raked',
-          tail: 'conventional', retractable: true,
-          engines: [{ x: -0.22, y: -0.28, z: -0.58, r: 0.17, len: 0.56 }, { x: -0.22, y: -0.28, z: 0.58, r: 0.17, len: 0.56 }],
-          fuse: [F(-1.74,-0.14,0.12,0.14), F(-1.32,-0.28,0.28,0.30), F(1.06,-0.28,0.28,0.30), F(1.74,0.08,0.22,0.08)]
-        }
-      },
-      {
-        id: 'b737-max8', name: 'Boeing 737 MAX 8', short: 'Boeing 737 MAX', category: 'vliegtuig', shape: 'Airliner', year: 2022,
-        length: 39.52, span: 35.92, height: 12.30, area: 124.6, chord: 3.5, cd: 0.025, cl: 0.51,
-        typicalSpeed: 840, maxSpeed: 980, typicalAlt: 10700, stallAngle: 14.5, engine: '2× CFM LEAP-1B', paint: '#e2e8f0', source: 'Gepubliceerd',
-        summary: 'Herkenbaar aan de spitse neus, gekartelde chevron-motorgondels en dubbele split-AT-winglets (omhoog én omlaag).',
-        features: ['Dubbele split-AT-winglets dempen tipwervels', 'Chevron-tandjes op motorgondels verlagen geluid', 'Transsoon superkritisch vleugelprofiel (M 0.79)', 'Hoog glijgetal (L/D ≈ 20) in kruisvlucht'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.66, chordR: 0.58, chordT: 0.18, span: 3.15, dihedral: 0.10, winglet: 'split-at',
-          tail: 'conventional', retractable: true,
-          engines: [{ x: -0.26, y: -0.28, z: -0.62, r: 0.18, len: 0.58, chevron: true }, { x: -0.26, y: -0.28, z: 0.62, r: 0.18, len: 0.58, chevron: true }],
-          fuse: [F(-1.72,-0.16,0.12,0.16), F(-1.32,-0.32,0.32,0.34), F(1.06,-0.32,0.32,0.34), F(1.72,0.08,0.24,0.08)]
-        }
-      },
-      {
-        id: 'a320neo', name: 'Airbus A320neo', short: 'Airbus A320neo', category: 'vliegtuig', shape: 'Airliner', year: 2022,
-        length: 37.57, span: 35.80, height: 11.76, area: 122.6, chord: 3.6, cd: 0.025, cl: 0.50,
-        typicalSpeed: 830, maxSpeed: 980, typicalAlt: 10700, stallAngle: 14.5, engine: '2× PW1100G / LEAP-1A', paint: '#f8fafc', source: 'Gepubliceerd',
-        summary: 'Narrowbody-referentie met rondere Airbus-neus, grote ondervleugel-turbofans en kenmerkende opstaande sharklet-winglets.',
-        features: ['Sharklets verminderen geïnduceerde weerstand (~4%)', 'Rondere neuskegel voor efficiënte romp-overgang', 'Pijlvleugel stelt schokgolven uit tot Mach 0.78', 'Hoge L/D-verhouding bij 10.7 km vlieghoogte'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.64, chordR: 0.58, chordT: 0.18, span: 3.15, dihedral: 0.10, winglet: 'sharklet',
-          tail: 'conventional', retractable: true,
-          engines: [{ x: -0.24, y: -0.30, z: -0.62, r: 0.19, len: 0.60 }, { x: -0.24, y: -0.30, z: 0.62, r: 0.19, len: 0.60 }],
-          fuse: [F(-1.68,-0.18,0.16,0.20), F(-1.32,-0.32,0.32,0.34), F(1.06,-0.32,0.32,0.34), F(1.68,0.08,0.24,0.08)]
-        }
-      },
-      {
-        id: 'b787-9', name: 'Boeing 787-9 Dreamliner', short: 'Boeing 787-9', category: 'vliegtuig', shape: 'Airliner', year: 2022,
-        length: 62.81, span: 60.12, height: 17.02, area: 377.0, chord: 6.2, cd: 0.023, cl: 0.51,
-        typicalSpeed: 900, maxSpeed: 1040, typicalAlt: 11500, stallAngle: 14, engine: '2× GEnx-1B / Trent 1000', paint: '#e0f2fe', source: 'Gepubliceerd',
-        summary: 'Composiet widebody met spitse neus, sterk doorbuigende vleugels en naar achteren lopende raked wingtips voor Mach 0.85.',
-        features: ['Gladde koolstofromp met minimaal aantal naden', 'Sterk doorbuigende vleugels met raked wingtips', 'Gekartelde chevron-motorgondels dempen geluid', 'Uitstekend glijgetal (L/D ≈ 22) op 11.5 km hoogte'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.82, chordR: 0.68, chordT: 0.16, span: 3.45, dihedral: 0.16, winglet: 'raked',
-          tail: 'conventional', retractable: true,
-          engines: [{ x: -0.24, y: -0.30, z: -0.68, r: 0.20, len: 0.64, chevron: true }, { x: -0.24, y: -0.30, z: 0.68, r: 0.20, len: 0.64, chevron: true }],
-          fuse: [F(-1.82,-0.16,0.12,0.16), F(-1.38,-0.34,0.34,0.38), F(1.12,-0.34,0.34,0.38), F(1.82,0.08,0.24,0.08)]
-        }
-      },
-      {
-        id: 'a350-900', name: 'Airbus A350-900', short: 'Airbus A350-900', category: 'vliegtuig', shape: 'Airliner', year: 2023,
-        length: 66.80, span: 64.75, height: 17.05, area: 442.0, chord: 6.8, cd: 0.022, cl: 0.52,
-        typicalSpeed: 900, maxSpeed: 1040, typicalAlt: 11500, stallAngle: 14, engine: '2× Rolls-Royce Trent XWB', paint: '#f8fafc', source: 'Gepubliceerd',
-        summary: 'Modernste Airbus widebody: herkenbaar aan de zwarte "raccoon"-raamomranding en gracieuze omhooggekrulde gebogen winglets.',
-        features: ['Zeer laag Cd (0.022) voor een grote widebody', 'Gracieuze gekromde winglets minimaliseren drag', 'Adaptieve flaps stemmen vleugelprofiel live bij', 'Zwarte cockpitmasker-omranding voor makkelijke herkenning'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.80, chordR: 0.70, chordT: 0.16, span: 3.55, dihedral: 0.14, winglet: 'blended',
-          tail: 'conventional', retractable: true,
-          engines: [{ x: -0.26, y: -0.32, z: -0.70, r: 0.21, len: 0.66 }, { x: -0.26, y: -0.32, z: 0.70, r: 0.21, len: 0.66 }],
-          fuse: [F(-1.86,-0.16,0.12,0.18), F(-1.42,-0.34,0.34,0.38), F(1.14,-0.34,0.34,0.38), F(1.86,0.08,0.24,0.08)]
-        }
-      },
-      {
-        id: 'b747-8', name: 'Boeing 747-8 Intercontinental', short: 'Boeing 747-8', category: 'vliegtuig', shape: 'Airliner', year: 2016,
-        length: 76.25, span: 68.40, height: 19.35, area: 554.0, chord: 8.1, cd: 0.026, cl: 0.53,
-        typicalSpeed: 910, maxSpeed: 1060, typicalAlt: 11000, stallAngle: 14, engine: '4× GEnx-2B67', paint: '#f1f5f9', source: 'Gepubliceerd',
-        summary: 'Iconische Queen of the Skies met de karakteristieke bult van het bovendek vooraan, 4 motoren en brede raked wingtips.',
-        features: ['Bovendek-bult werkt als aerodynamische area-rule', 'Grote pijlstelling (37.5°) voor kruissnelheid M 0.855', '4 grote motorgondels onder de 68 m vleugel', 'Sterke tipwervels door enorme totale massa'],
-        geo: {
-          wingPos: 'low', wingSweep: 0.96, chordR: 0.78, chordT: 0.18, span: 3.55, dihedral: 0.14, winglet: 'raked',
-          tail: 'conventional', retractable: true,
+          wingPos: 'high', wingSweep: 0.76, chordR: 0.88, chordT: 0.24, span: 3.95, dihedral: -0.05, winglet: 'none',
+          tail: 'twin-fin-horiz', retractable: true, sponsons: true,
           engines: [
-            { x: -0.18, y: -0.32, z: -0.62, r: 0.16, len: 0.52 }, { x: 0.12, y: -0.28, z: -1.16, r: 0.15, len: 0.48 },
-            { x: -0.18, y: -0.32, z:  0.62, r: 0.16, len: 0.52 }, { x: 0.12, y: -0.28, z:  1.16, r: 0.15, len: 0.48 }
+            { x: -0.26, y: 0.20, z: -0.60, r: 0.14, len: 0.46 }, { x: -0.04, y: 0.16, z: -1.04, r: 0.14, len: 0.46 }, { x: 0.18, y: 0.12, z: -1.48, r: 0.14, len: 0.46 },
+            { x: -0.26, y: 0.20, z:  0.60, r: 0.14, len: 0.46 }, { x: -0.04, y: 0.16, z:  1.04, r: 0.14, len: 0.46 }, { x: 0.18, y: 0.12, z:  1.48, r: 0.14, len: 0.46 }
           ],
-          // Met de echte 747-bult aan de voorkant
-          fuse: [F(-1.90,-0.18,0.16,0.20), F(-1.52,-0.36,0.52,0.40), F(-0.42,-0.38,0.54,0.42), F(0.18,-0.38,0.38,0.40), F(1.18,-0.34,0.34,0.36), F(1.90,0.08,0.26,0.09)]
+          fuse: [F(-1.90,-0.22,0.20,0.28), F(-1.42,-0.42,0.44,0.48), F(1.06,-0.42,0.44,0.48), F(1.88,0.12,0.34,0.14)]
         }
       },
       {
-        id: 'a380-800', name: 'Airbus A380-800', short: 'Airbus A380', category: 'vliegtuig', shape: 'Airliner', year: 2018,
-        length: 72.72, span: 79.75, height: 24.09, area: 845.0, chord: 10.6, cd: 0.027, cl: 0.54,
-        typicalSpeed: 900, maxSpeed: 1040, typicalAlt: 11000, stallAngle: 14, engine: '4× Trent 900 / GP7200', paint: '#e2e8f0', source: 'Gepubliceerd',
-        summary: 'Het grootste passagiersvliegtuig ooit gebouwd: volledige dubbeldeks hoge romp over de gehele lengte, 4 motoren en wingtip fences.',
-        features: ['Gigantisch vleugeloppervlak (S = 845 m²)', 'Dubbeldeks romp geeft veel natte wrijvingsoppervlakte', 'Wingtip fences boven én onder aan elke vleugeltip', 'Enorme wake turbulence door hoog gewicht'],
+        id: 'c130j', name: 'Lockheed C-130J Hercules', short: 'C-130J Hercules', category: 'vliegtuig', shape: 'Turboprop', year: 2019,
+        length: 29.79, span: 40.41, height: 11.84, area: 162.1, chord: 4.0, cd: 0.038, cl: 0.56,
+        typicalSpeed: 640, maxSpeed: 670, typicalAlt: 8500, stallAngle: 15, engine: '4× Rolls-Royce AE 2100D3', paint: '#64748b', source: 'Gepubliceerd',
+        summary: 'Legendarisch militair transportvliegtuig met hoge rechte vleugel, 4 draaiende 6-blads turboprops, zij-sponsons en opgaande laadramp.',
+        features: ['4 sterke turboprops geven enorme propwash-lift', 'Hoogdekker biedt maximale ruimte voor vracht', 'Oplopende laadramp zorgt voor extra drukweerstand', 'Hoge rechthoekige staartvin voor lage-snelheid controle'],
         geo: {
-          wingPos: 'low', wingSweep: 0.88, chordR: 0.86, chordT: 0.22, span: 3.70, dihedral: 0.14, winglet: 'wingtip-fence',
-          tail: 'conventional', retractable: true,
+          wingPos: 'high', wingSweep: 0.08, chordR: 0.56, chordT: 0.34, span: 3.45, dihedral: 0.0, winglet: 'none',
+          tail: 'conventional', retractable: true, sponsons: true,
+          props: [
+            { x: -0.58, y: 0.22, z: -0.62, blades: 6, r: 0.34 }, { x: -0.58, y: 0.22, z: -1.16, blades: 6, r: 0.34 },
+            { x: -0.58, y: 0.22, z:  0.62, blades: 6, r: 0.34 }, { x: -0.58, y: 0.22, z:  1.16, blades: 6, r: 0.34 }
+          ],
           engines: [
-            { x: -0.18, y: -0.34, z: -0.66, r: 0.18, len: 0.56 }, { x: 0.18, y: -0.28, z: -1.24, r: 0.17, len: 0.52 },
-            { x: -0.18, y: -0.34, z:  0.66, r: 0.18, len: 0.56 }, { x: 0.18, y: -0.28, z:  1.24, r: 0.17, len: 0.52 }
+            { x: -0.22, y: 0.22, z: -0.62, r: 0.11, len: 0.54 }, { x: -0.22, y: 0.22, z: -1.16, r: 0.11, len: 0.54 },
+            { x: -0.22, y: 0.22, z:  0.62, r: 0.11, len: 0.54 }, { x: -0.22, y: 0.22, z:  1.16, r: 0.11, len: 0.54 }
           ],
-          fuse: [F(-1.86,-0.22,0.26,0.26), F(-1.42,-0.44,0.56,0.46), F(1.10,-0.44,0.56,0.46), F(1.86,0.10,0.34,0.10)]
+          fuse: [F(-1.62,-0.20,0.18,0.24), F(-1.24,-0.34,0.34,0.38), F(0.84,-0.34,0.34,0.38), F(1.58,0.12,0.30,0.12)]
         }
       },
       {
-        id: 'boeing-c17', name: 'Boeing C-17 Globemaster III', short: 'C-17 Vracht', category: 'vliegtuig', shape: 'Vracht', year: 2015,
-        length: 53.04, span: 51.75, height: 16.79, area: 353.0, chord: 7.2, cd: 0.031, cl: 0.55,
-        typicalSpeed: 830, maxSpeed: 950, typicalAlt: 8500, stallAngle: 15, engine: '4× Pratt & Whitney F117', paint: '#64748b', source: 'Schatting',
-        summary: 'Zwaar militair transportvliegtuig: hoge vleugel, 4 motoren, gigantische T-staart, wielkast-sponsons en oplopende laadklep.',
-        features: ['Oplopende achterklep (upsweep) verhoogt drukweerstand', 'Grote winglets compenseren zware vrachtbelasting', 'Hoge T-staart blijft vrij van verstoorde vleugelstroom', 'Uitgebouwde wielkast-sponsons aan weerszijden buik'],
+        id: 'f35a', name: 'Lockheed Martin F-35A Lightning II', short: 'F-35A Lightning', category: 'vliegtuig', shape: 'Stealth', year: 2022,
+        length: 15.67, span: 10.70, height: 4.38, area: 42.7, chord: 4.0, cd: 0.023, cl: 0.26,
+        typicalSpeed: 1200, maxSpeed: 1960, typicalAlt: 12000, stallAngle: 20, engine: 'Pratt & Whitney F135', paint: '#475569', source: 'Schatting',
+        summary: 'Compacte stealth-jager met DSI-bult luchtinlaten, naar buiten hellende dubbele staarten en één enorme gekartelde uitlaatnozzle.',
+        features: ['Diverterless Supersonic Inlet (DSI) bespaart gewicht', 'Enkele krachtige F135-nozzle achteraan', 'Stealth trapeziumvleugels met scherpe randen', 'Dubbele naar buiten gekantelde kielvlakken'],
         geo: {
-          wingPos: 'high', wingSweep: 0.72, chordR: 0.68, chordT: 0.22, span: 3.35, dihedral: -0.06, winglet: 'blended',
-          tail: 't-tail', retractable: true, sponsons: true,
-          engines: [
-            { x: -0.26, y: 0.22, z: -0.62, r: 0.16, len: 0.50 }, { x: 0.02, y: 0.16, z: -1.12, r: 0.15, len: 0.48 },
-            { x: -0.26, y: 0.22, z:  0.62, r: 0.16, len: 0.50 }, { x: 0.02, y: 0.16, z:  1.12, r: 0.15, len: 0.48 }
-          ],
-          fuse: [F(-1.74,-0.20,0.18,0.24), F(-1.32,-0.38,0.40,0.44), F(0.92,-0.38,0.40,0.44), F(1.74,0.14,0.34,0.14)]
-        }
-      },
-      {
-        id: 'concorde', name: 'Concorde', short: 'Concorde', category: 'vliegtuig', shape: 'Supersonisch', year: 1976,
-        length: 61.66, span: 25.60, height: 12.20, area: 358.2, chord: 14.0, cd: 0.018, cl: 0.12,
-        typicalSpeed: 2150, maxSpeed: 2350, typicalAlt: 16500, stallAngle: 18, engine: '4× Rolls-Royce Olympus 593', paint: '#f8fafc', source: 'Gepubliceerd',
-        summary: 'Supersonisch icoon (Mach 2.04) met extreem slanke romp, naaldneus, S-vormige ogief-deltavleugel en 4 paarsgewijze motoren.',
-        features: ['Ogief-deltavleugel blijft binnen de Mach-kegel', 'Extreem lage slankheid (AR = 1.8) beperkt golfweerstand', 'Geen horizontale staart nodig (staartloze delta)', 'Kruishoogte 16.5 km houdt wrijving en warmte laag'],
-        geo: {
-          wingPos: 'low', wingSweep: 1.55, chordR: 1.85, chordT: 0.22, span: 2.15, dihedral: 0, winglet: 'none',
-          tail: 'delta-tailless', retractable: true,
-          engines: [{ x: 0.55, y: -0.18, z: -0.52, r: 0.14, len: 0.88, box: true }, { x: 0.55, y: -0.18, z: 0.52, r: 0.14, len: 0.88, box: true }],
-          fuse: [F(-2.10,-0.04,0.02,0.04), F(-1.60,-0.16,0.16,0.14), F(1.40,-0.16,0.16,0.14), F(2.02,-0.02,0.06,0.04)]
-        }
-      },
-      {
-        id: 'eurofighter', name: 'Eurofighter Typhoon', short: 'Typhoon', category: 'vliegtuig', shape: 'Jager', year: 2020,
-        length: 15.96, span: 10.95, height: 5.28, area: 51.2, chord: 4.7, cd: 0.021, cl: 0.22,
-        typicalSpeed: 1100, maxSpeed: 2400, typicalAlt: 10500, stallAngle: 20, engine: '2× Eurojet EJ200', paint: '#94a3b8', source: 'Schatting',
-        summary: 'Zeer wendbare deltavleugel-straaljager met dichtbij geplaatste bewegende voorvleugels (canards) en dubbele naverbranders.',
-        features: ['Canards sturen wervels over hoofdvleugel bij hoge α', 'Pure deltavleugel maakt supercruise > Mach 1 mogelijk', 'Rechthoekige kinluchtinlaat & enkel groot kielvlak', 'Aerodynamisch instabiel ontwerp met fly-by-wire'],
-        geo: {
-          wingPos: 'low', wingSweep: 1.02, chordR: 1.25, chordT: 0.24, span: 2.20, dihedral: 0, canards: true, winglet: 'none',
-          tail: 'delta-tailless', retractable: true,
-          fuse: [F(-1.72,-0.08,0.08,0.08), F(-1.12,-0.18,0.22,0.24), F(0.95,-0.18,0.20,0.26), F(1.48,-0.12,0.14,0.20)]
-        }
-      },
-      {
-        id: 'f16-falcon', name: 'Lockheed Martin F-16C Fighting Falcon', short: 'F-16C Viper', category: 'vliegtuig', shape: 'Jager', year: 2018,
-        length: 15.06, span: 9.96, height: 4.88, area: 27.9, chord: 3.4, cd: 0.022, cl: 0.25,
-        typicalSpeed: 980, maxSpeed: 2150, typicalAlt: 9000, stallAngle: 19, engine: 'F110-GE-129 Turbofan', paint: '#64748b', source: 'Gepubliceerd',
-        summary: 'Lichte luchtoverwichtsjager met grote bolle bubbel-canopy, ovale kin-inlaat, LERX-vleugelwortels en tipraketrails.',
-        features: ['LERX-voorranden wekken vortexlift op bij hoge α', 'Vleugeltiprails dempen vleugeltipwervels licht', 'Blended wing-body verlaagt interferentieweerstand', 'Grote 360° bubbel-canopy voor vrij uitzicht'],
-        geo: {
-          wingPos: 'mid', wingSweep: 0.68, chordR: 0.96, chordT: 0.20, span: 2.10, dihedral: 0, winglet: 'rail',
-          tail: 'conventional', retractable: true,
-          fuse: [F(-1.68,-0.06,0.06,0.06), F(-1.02,-0.22,0.24,0.22), F(0.88,-0.16,0.18,0.20), F(1.45,-0.10,0.12,0.14)]
-        }
-      },
-      {
-        id: 'f22-raptor', name: 'Lockheed Martin F-22 Raptor', short: 'F-22 Raptor', category: 'vliegtuig', shape: 'Stealth', year: 2015,
-        length: 18.92, span: 13.56, height: 5.08, area: 78.0, chord: 5.8, cd: 0.019, cl: 0.24,
-        typicalSpeed: 1250, maxSpeed: 2410, typicalAlt: 12000, stallAngle: 21, engine: '2× Pratt & Whitney F119', paint: '#475569', source: 'Schatting',
-        summary: '5e generatie stealth-jager met scherp gehoekte chines, diamant-trapezium vleugels, goudgetinte canopy en naar buiten gekantelde staartvlakken.',
-        features: ['Diamantvleugel is geoptimaliseerd voor Mach 1.8 supercruise', 'Naar buiten gekantelde staartvlakken verminderen radar-echo', 'Scherpe romp-chines produceren krachtige vortexlift', '2D thrust-vectoring uitlaten geïntegreerd in romp'],
-        geo: {
-          wingPos: 'mid', wingSweep: 0.92, chordR: 1.32, chordT: 0.28, span: 2.45, dihedral: 0, winglet: 'none',
+          wingPos: 'mid', wingSweep: 0.78, chordR: 1.15, chordT: 0.28, span: 2.30, dihedral: 0, winglet: 'none',
           tail: 'twin-canted-out', retractable: true, goldCanopy: true,
-          fuse: [F(-1.82,-0.04,0.04,0.08), F(-1.05,-0.14,0.18,0.34), F(0.88,-0.14,0.16,0.38), F(1.52,-0.08,0.10,0.28)]
-        }
-      },
-      {
-        id: 'b2-spirit', name: 'Northrop B-2 Spirit', short: 'B-2 Spirit', category: 'vliegtuig', shape: 'Stealth', year: 2000,
-        length: 21.03, span: 52.40, height: 5.18, area: 478.0, chord: 9.1, cd: 0.015, cl: 0.32,
-        typicalSpeed: 900, maxSpeed: 1010, typicalAlt: 12500, stallAngle: 14, engine: '4× GE F118-GE-100', paint: '#1f2937', source: 'Schatting',
-        summary: 'Iconische "vliegende vleugel" zonder romp of staart. De zaagtand-achterrand minimaliseert zowel radarreflectie als wrijvingsoppervlak.',
-        features: ['Geen kielvlak of stabilo: extreem laag nat oppervlak', 'Verborgen bovenliggende luchtinlaten & uitlaten', 'Volledige liftverdeling over de hele 52 m spanwijdte', 'Fly-by-wire remroeren (split drag rudders) voor koers'],
-        geo: {
-          isB2: true, retractable: true, winglet: 'none', tail: 'flying-wing'
+          engines: [{ x: 1.48, y: 0.0, z: 0, r: 0.18, len: 0.22 }],
+          fuse: [F(-1.68,-0.06,0.06,0.08), F(-0.98,-0.16,0.22,0.34), F(0.82,-0.16,0.22,0.36), F(1.42,-0.12,0.14,0.24)]
         }
       },
       {
@@ -1567,20 +995,22 @@
     const getAll = () => [...customVehicles, ...BASE_VEHICLES];
 
     const state = {
-      catFilter: 'all',
+      catFilter: 'vliegtuig',
       shapeFilter: 'all',
       search: '',
-      activeId: 'porsche-gt3rs',
-      compareId: 'b787-9',
-      speedKmh: 200,
-      altM: 0,
+      activeId: 'b747-8',
+      compareId: 'concorde',
+      speedKmh: 910,
+      altM: 11000,
       aoaDeg: 2.0,
       flowDensity: 2,
       renderMode: 'paint', // 'paint' | 'clay' | 'wire'
       flowMode: 'pressure', // 'pressure' | 'smoke'
       showVortices: true,
+      showPropJet: true,
+      showAnchors: false,
       showVectors: true,
-      gearDown: true,
+      gearDown: false,
       playing: true,
       autoRotate: true,
       az: 0.56,
@@ -1920,6 +1350,12 @@
         [-1, 1].forEach(s => {
           faces.push({ pts: [[tx-0.20,ty,s*0.26],[tx+0.20,ty,s*0.26],[tx+0.30,ty+0.54,s*(0.26+lean)],[tx+0.06,ty+0.54,s*(0.26+lean)]], color: paintRgb, alpha:1, mat:'paint' });
         });
+      } else if (g.tail === 'twin-fin-horiz') {
+        addAirfoilWing(faces,  1, tx - 0.06, ty - 0.02, 0.04, 1.05, 0.28, 0, 0.36, 0.18, paintRgb);
+        addAirfoilWing(faces, -1, tx - 0.06, ty - 0.02, 0.04, 1.05, 0.28, 0, 0.36, 0.18, paintRgb);
+        [-1.08, 1.08].forEach(zt => {
+          faces.push({ pts: [[tx+0.08,ty-0.14,zt],[tx+0.42,ty-0.14,zt],[tx+0.48,ty+0.54,zt],[tx+0.20,ty+0.54,zt]], color: paintRgb, alpha:1, mat:'paint' });
+        });
       } else {
         faces.push({ pts: [[tx-0.28,ty,0],[tx+0.20,ty,0],[tx+0.36,ty+0.68,0],[tx+0.08,ty+0.68,0]], color: paintRgb, alpha:1, mat:'paint' });
         if (g.tail !== 'delta-tailless') {
@@ -1961,120 +1397,76 @@
     }
 
     /* =========================================================================
-       7. 3D CANVAS RENDERER, Z-SORTERING, LUCHTSTROOM & WERVELS
+       7. 3D CANVAS RENDERER, BUILD-AIRFLOW-FIELD & ANKERS
        ========================================================================= */
-    const canvas = document.getElementById('windCanvas');
-    const ctx = canvas.getContext('2d');
-    const stage = document.getElementById('canvasStage');
-    let cw = 800, ch = 460, animT = 0, lastTs = 0, wheelSpin = 0, propSpin = 0;
-
-    function resizeCanvas() {
-      const r = stage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cw = Math.max(280, r.width);
-      ch = Math.max(240, r.height);
-      canvas.width = Math.floor(cw * dpr);
-      canvas.height = Math.floor(ch * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    new ResizeObserver(resizeCanvas).observe(stage);
-
-    function project3D(x, y, z, pitchRad = 0) {
-      let px = x, py = y, pz = z;
-      if (pitchRad !== 0) {
-        const cp = Math.cos(pitchRad), sp = Math.sin(pitchRad);
-        const nx = px * cp + py * sp;
-        const ny = -px * sp + py * cp;
-        px = nx; py = ny;
-      }
-      const ca = Math.cos(state.az), sa = Math.sin(state.az);
-      const rx = px * ca - pz * sa;
-      const rz = px * sa + pz * ca;
-
-      const ce = Math.cos(state.el), se = Math.sin(state.el);
-      const ry = py * ce - rz * se;
-      const depth = py * se + rz * ce;
-
-      const camDist = 6.2;
-      const focal = Math.min(cw, ch) * 0.90 * state.zoom;
-      const denom = camDist + depth;
-      if (denom < 0.35) return null;
-      const sc = focal / denom;
-      return { sx: cw * 0.5 + rx * sc, sy: ch * 0.54 - ry * sc, depth: denom, sc };
-    }
-
-    function shadeFace(pts, rgb, mat) {
-      if (state.renderMode === 'clay') rgb = mat === 'tire' ? [55, 62, 74] : [148, 163, 184];
-      const [a, b, c] = pts;
-      const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
-      const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
-      const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
-      const len = Math.hypot(nx, ny, nz) || 1;
-      const dot = Math.abs((nx/len)*-0.38 + (ny/len)*0.82 + (nz/len)*0.42);
-      const mult = (mat === 'light') ? 1.15 : 0.46 + dot * 0.62;
-      return `rgb(${Math.min(255,Math.round(rgb[0]*mult))},${Math.min(255,Math.round(rgb[1]*mult))},${Math.min(255,Math.round(rgb[2]*mult))})`;
-    }
-
-    function speedColor(normV, alpha = 0.8) {
-      if (state.flowMode === 'smoke') return `rgba(220, 240, 255, ${alpha * 0.52})`;
-      const t = Math.max(0, Math.min(1, (normV - 0.72) / 0.66));
-      let r, g, b;
-      if (t < 0.35) { const k = t/0.35; r = 59+k*(56-59); g = 130+k*(189-130); b = 246+k*(248-246); }
-      else if (t < 0.68) { const k = (t-0.35)/0.33; r = 56+k*(16-56); g = 189+k*(185-189); b = 248+k*(129-248); }
-      else { const k = (t-0.68)/0.32; r = 16+k*(239-16); g = 185+k*(68-185); b = 129+k*(68-129); }
-      return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${alpha})`;
-    }
-
-    function drawFloorAndShadow(vObj, spdFactor) {
-      const y = vObj.category === 'auto' ? 0 : -0.95;
-      const half = 3.2, step = 0.64;
-      const shift = vObj.category === 'auto' && state.playing ? (animT * spdFactor * 0.65) % step : 0;
-
-      ctx.strokeStyle = vObj.category === 'auto' ? 'rgba(56, 189, 248, 0.14)' : 'rgba(148, 163, 184, 0.08)';
-      ctx.lineWidth = 1;
-      for (let z = -half; z <= half + 0.01; z += step) {
-        const p1 = project3D(-half, y, z), p2 = project3D(half, y, z);
-        if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke(); }
-      }
-      for (let x = -half + shift; x <= half + 0.01; x += step) {
-        const p1 = project3D(x, y, -half), p2 = project3D(x, y, half);
-        if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke(); }
-      }
-      // Subtiele grondschaduw
-      const sp = project3D(0, y + 0.01, 0);
-      if (sp) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
-        ctx.beginPath();
-        ctx.ellipse(sp.sx, sp.sy, 110 * state.zoom, 34 * state.zoom, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    function drawStreamlines(vObj, aero) {
+    function buildAirflowField(vObj) {
       const isPlane = vObj.category === 'vliegtuig';
+      const g = vObj.geo || {};
+      if (!isPlane) {
+        return { isPlane: false, wingY: 0.6, tipZ: 0.9, tipX: 1.0, tipY: 0.6, engines: [], props: [], canards: false, isDelta: false };
+      }
+      const f = g.fuse || [F(-1.5,-0.2,0.2,0.25), F(1.5,-0.2,0.2,0.25)];
+      const wingY = g.isB2 ? 0.05 : (g.wingPos === 'high' ? f[1].yTop * 0.88 : g.wingPos === 'mid' ? 0 : f[1].yBot * 0.45);
+      const tipZ = g.isB2 ? 2.35 : (0.10 + (g.span || 2.8) * 0.5);
+      const tipX = g.isB2 ? 0.68 : (-0.22 + (g.wingSweep || 0.2));
+      const tipY = wingY + (g.dihedral || 0);
+      const isDelta = vObj.shape === 'Supersonisch' || vObj.shape === 'Jager' || g.tail === 'delta-tailless';
+      return {
+        isPlane: true,
+        isB2: !!g.isB2,
+        wingY, tipX, tipY, tipZ,
+        chordR: g.chordR || 0.5,
+        chordT: g.chordT || 0.2,
+        sweep: g.wingSweep || 0.1,
+        dihedral: g.dihedral || 0,
+        canards: !!g.canards,
+        isDelta,
+        engines: g.engines || [],
+        props: g.props || []
+      };
+    }
+
+    const canvas = document.getElementById('windCanvas');
+    function drawStreamlines(vObj, aero, af) {
+      const isPlane = af.isPlane;
       const dens = state.flowDensity;
-      const yRows = dens === 1 ? (isPlane ? [-0.45, 0.45] : [0.42, 1.15])
-                  : dens === 2 ? (isPlane ? [-0.72, -0.22, 0.28, 0.72] : [0.22, 0.62, 1.05, 1.48])
-                  : (isPlane ? [-0.85, -0.5, -0.15, 0.20, 0.55, 0.85] : [0.18, 0.45, 0.75, 1.05, 1.35, 1.65]);
-      const zCols = dens === 1 ? [-0.75, 0, 0.75] : dens === 2 ? [-1.15, -0.56, 0, 0.56, 1.15] : [-1.4, -0.9, -0.45, 0, 0.45, 0.9, 1.4];
-      const segs = 22;
+      const yRows = dens === 1 ? (isPlane ? [af.wingY - 0.45, af.wingY + 0.45] : [0.42, 1.15])
+                  : dens === 2 ? (isPlane ? [af.wingY - 0.65, af.wingY - 0.18, af.wingY + 0.22, af.wingY + 0.68] : [0.22, 0.62, 1.05, 1.48])
+                  : (isPlane ? [af.wingY - 0.8, af.wingY - 0.42, af.wingY - 0.1, af.wingY + 0.2, af.wingY + 0.52, af.wingY + 0.82] : [0.18, 0.45, 0.75, 1.05, 1.35, 1.65]);
+      const zSpread = isPlane ? Math.min(2.1, af.tipZ * 0.92) : 1.15;
+      const zCols = dens === 1 ? [-zSpread*0.7, 0, zSpread*0.7]
+                  : dens === 2 ? [-zSpread, -zSpread*0.48, 0, zSpread*0.48, zSpread]
+                  : [-zSpread*1.1, -zSpread*0.72, -zSpread*0.36, 0, zSpread*0.36, zSpread*0.72, zSpread*1.1];
+      const segs = 24;
 
       for (const y0 of yRows) {
         for (const z0 of zCols) {
           ctx.beginPath();
           let started = false, peakV = 1.0;
+          const spanFrac = Math.min(1.0, Math.abs(z0) / Math.max(0.2, af.tipZ));
+          const localWingX = -0.22 + (af.sweep || 0.1) * spanFrac;
+          const localWingY = (af.wingY || 0) + (af.dihedral || 0) * spanFrac;
+
           for (let i = 0; i <= segs; i++) {
             const t = i / segs;
             const x = -2.65 + t * 5.3;
-            const rB = Math.exp(-x * x * 0.8) * Math.exp(-z0 * z0 * 0.75);
             let y = y0, z = z0;
 
             if (isPlane) {
-              const liftP = (0.14 + state.aoaDeg * 0.015) * rB;
-              if (y0 >= 0) y += liftP; else y += liftP * 0.3;
-              if (x > 0.55) y -= (state.aoaDeg * 0.013) * (x - 0.55);
-              if (aero.isStall && x > -0.2 && y0 > 0) y += Math.sin(animT * 9 + x * 4 + z0 * 3) * 0.16 * rB;
+              const dxW = x - localWingX;
+              const rW = Math.exp(-dxW * dxW * 1.4) * Math.exp(-Math.pow(Math.max(0, Math.abs(z0) - af.tipZ), 2) * 3.0);
+              const liftP = (0.14 + state.aoaDeg * 0.016) * rW;
+              if (y0 >= localWingY) y += liftP; else y += liftP * 0.28;
+              // Voor-canard verstoring bij Eurofighter
+              if (af.canards && x > -1.35 && x < -0.45 && Math.abs(z0) < 0.6) {
+                y += 0.08 * Math.exp(-Math.pow(x + 0.95, 2) * 6);
+              }
+              if (dxW > 0.45) y -= (state.aoaDeg * 0.013) * (dxW - 0.45) * Math.exp(-spanFrac * 0.4);
+              if (aero.isStall && dxW > -0.1 && y0 > localWingY - 0.1) {
+                y += Math.sin(animT * 9.5 + x * 4.5 + z0 * 3) * 0.19 * rW;
+              }
             } else {
+              const rB = Math.exp(-x * x * 0.8) * Math.exp(-z0 * z0 * 0.75);
               const hBoost = vObj.height ? Math.min(0.65, vObj.height * 0.26) : 0.38;
               if (y0 < 1.5) y += hBoost * rB;
               if (Math.abs(z0) > 0.3 && y0 < 1.0) z += Math.sign(z0) * 0.28 * rB;
@@ -2084,7 +1476,7 @@
                 z += Math.cos(animT * 5.5 + x * 3.8 + y0 * 4) * 0.14 * wEnv;
               }
             }
-            const locV = 1.0 + rB * (isPlane ? 0.38 + state.aoaDeg * 0.016 : 0.44) - (x > 1.05 ? 0.20 * vObj.cd : 0);
+            const locV = 1.0 + (isPlane ? Math.exp(-Math.pow(x - localWingX, 2) * 1.4) * (0.36 + state.aoaDeg * 0.016) : Math.exp(-x*x*0.8)*0.44) - (x > 1.05 ? 0.20 * vObj.cd : 0);
             if (locV > peakV) peakV = locV;
             const p = project3D(x, y, z, 0);
             if (!p) continue;
@@ -2097,21 +1489,85 @@
       }
     }
 
-    function drawVortices(vObj, aero) {
+    function drawPropAndJet(af) {
+      if (!state.showPropJet || !af.isPlane) return;
+      // Propwash spiralen exact achter elke propeller
+      af.props.forEach(pr => {
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 26; i++) {
+          const t = i / 26;
+          const x = pr.x + t * 1.95;
+          const ang = t * 16 - animT * 10;
+          const rad = pr.r * (0.68 + t * 0.18);
+          const p = project3D(x, pr.y + Math.sin(ang) * rad, pr.z + Math.cos(ang) * rad);
+          if (!p) continue;
+          if (!started) { ctx.moveTo(p.sx, p.sy); started = true; } else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      });
+      // Jet-pluimen exact achter elke straalmotor
+      af.engines.forEach(en => {
+        if (af.props.some(pr => Math.abs(pr.z - en.z) < 0.15)) return;
+        const x0 = en.x + en.len * 0.5;
+        const len = en.cone ? 1.75 : 1.15;
+        const p1 = project3D(x0, en.y, en.z);
+        const p2 = project3D(x0 + len + Math.sin(animT * 18 + en.z) * 0.08, en.y, en.z);
+        if (p1 && p2) {
+          const grd = ctx.createLinearGradient(p1.sx, p1.sy, p2.sx, p2.sy);
+          grd.addColorStop(0, 'rgba(251, 146, 60, 0.85)');
+          grd.addColorStop(0.5, 'rgba(245, 158, 11, 0.35)');
+          grd.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.strokeStyle = grd;
+          ctx.lineWidth = Math.max(4, en.r * 28 * state.zoom);
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+        }
+      });
+    }
+
+    function drawAnchors(af) {
+      if (!state.showAnchors) return;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.font = '600 10px ui-monospace, monospace';
+      if (af.isPlane) {
+        [-1, 1].forEach(s => {
+          const p = project3D(af.tipX, af.tipY, s * af.tipZ);
+          if (p) {
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(p.sx, p.sy, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillText(s === 1 ? 'Tip R' : 'Tip L', p.sx + 6, p.sy - 4);
+          }
+        });
+        af.engines.forEach((en, idx) => {
+          const p = project3D(en.x, en.y, en.z);
+          if (p) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath(); ctx.arc(p.sx, p.sy, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillText(`M${idx+1}`, p.sx + 5, p.sy + 10);
+          }
+        });
+      }
+      ctx.restore();
+    }
+
+    function drawVortices(vObj, aero, af) {
       if (!state.showVortices) return;
-      if (vObj.category === 'vliegtuig') {
-        const halfSpan = (vObj.geo.span || 2.8) * 0.5;
+      if (af.isPlane) {
         const strength = Math.max(0.08, Math.min(0.45, Math.abs(aero.clEff) * 0.24 + (aero.isStall ? 0.16 : 0)));
         [-1, 1].forEach(side => {
           ctx.beginPath();
           let started = false;
           for (let i = 0; i <= 40; i++) {
             const t = i / 40;
-            const x = 0.4 + t * 2.55;
+            const x = af.tipX + t * 2.35;
             const ang = t * 14 - animT * 5.5 * side;
-            const rad = strength * (0.35 + t * 0.85);
-            const y = Math.cos(ang) * rad - t * 0.24 * (state.aoaDeg / 10);
-            const z = side * halfSpan + Math.sin(ang) * rad;
+            const rad = strength * (0.28 + t * 0.85);
+            const y = af.tipY + Math.cos(ang) * rad - t * 0.22 * (state.aoaDeg / 10);
+            const z = side * af.tipZ + Math.sin(ang) * rad;
             const p = project3D(x, y, z, 0);
             if (!p) continue;
             if (!started) { ctx.moveTo(p.sx, p.sy); started = true; } else ctx.lineTo(p.sx, p.sy);
@@ -2120,6 +1576,21 @@
           ctx.lineWidth = 1.6;
           ctx.stroke();
         });
+        // Leading-edge vortex voor deltavleugels bij hogere invalshoek
+        if (af.isDelta && state.aoaDeg >= 6) {
+          [-1, 1].forEach(side => {
+            ctx.beginPath();
+            for (let i = 0; i <= 18; i++) {
+              const t = i / 18;
+              const p = project3D(-0.4 + t * 1.6, af.wingY + 0.12 + t * 0.1, side * (0.18 + t * 0.65));
+              if (!p) continue;
+              if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+            }
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          });
+        }
       } else {
         const radBase = 0.20 + vObj.cd * 0.42;
         for (let ring = 0; ring < 3; ring++) {
@@ -2160,6 +1631,7 @@
 
       const vObj = getActive();
       const aero = computeAero(vObj, state.speedKmh, state.altM, state.aoaDeg);
+      const af = buildAirflowField(vObj);
       const spdFactor = Math.max(0.8, Math.min(3.8, Math.sqrt(state.speedKmh) * 0.14));
 
       if (state.playing) {
@@ -2174,8 +1646,7 @@
 
       ctx.clearRect(0, 0, cw, ch);
       drawFloorAndShadow(vObj, spdFactor);
-      drawStreamlines(vObj, aero);
-
+      drawStreamlines(vObj, aero, af);
       const pitchRad = vObj.category === 'vliegtuig' ? (state.aoaDeg * Math.PI) / 180 : 0;
       const paintRgb = hexToRgb(vObj.paint || '#38bdf8');
       const rawFaces = [];
@@ -2215,9 +1686,9 @@
           ctx.stroke();
         }
         ctx.restore();
-      });
-
-      drawVortices(vObj, aero);
+      drawVortices(vObj, aero, af);
+      drawPropAndJet(af);
+      drawAnchors(af);
 
       if (state.showVectors) {
         const baseY = vObj.category === 'auto' ? 0.58 : 0;
@@ -2382,43 +1853,12 @@
 
       document.getElementById('activeName').textContent = v.name;
       document.getElementById('activeSub').textContent = `${v.year || 'Custom'} • Cd ${v.cd.toFixed(3)} • CL ${v.cl.toFixed(3)} • ${areaLbl} ${v.area} m² • ${lenLbl} ${a.refL} m`;
-
-      document.getElementById('speedVal').textContent = `${Math.round(state.speedKmh)} km/u`;
-      document.getElementById('speedExtraVal').textContent = v.category === 'vliegtuig' ? `(${a.v.toFixed(1)} m/s • ${Math.round(state.speedKmh/1.852)} kt • M ${a.mach.toFixed(2)})` : `(${a.v.toFixed(1)} m/s)`;
-      document.getElementById('altVal').textContent = `${state.altM.toLocaleString('nl-NL')} m`;
-      document.getElementById('aoaVal').textContent = `${state.aoaDeg.toFixed(1)}°`;
-      document.getElementById('hudSpeed').textContent = `v = ${Math.round(state.speedKmh)} km/u`;
-      document.getElementById('hudRho').textContent = `ρ = ${a.isa.rho.toFixed(3)} kg/m³`;
-      const hudAoa = document.getElementById('hudAoa');
-      hudAoa.classList.toggle('hidden', v.category !== 'vliegtuig');
-      hudAoa.textContent = `α = ${state.aoaDeg.toFixed(1)}°`;
-
-      document.getElementById('isaRho').textContent = a.isa.rho.toFixed(3);
-      document.getElementById('isaTemp').textContent = (a.isa.T - 273.15).toFixed(1);
-      document.getElementById('isaP').textContent = (a.isa.p / 1000).toFixed(1);
-      document.getElementById('isaQ').textContent = (a.q / 1000).toFixed(2);
-
-      document.getElementById('kpiFd').textContent = fmtF(a.fd);
-      document.getElementById('kpiFdSub').textContent = `Cd (eff): ${a.cdEff.toFixed(3)}`;
-      document.getElementById('kpiFlLabel').innerHTML = a.fl < 0 ? 'Downforce ↓ <span class="mono">Fl</span>' : 'Lift ↑ <span class="mono">Fl</span>';
-      const flEl = document.getElementById('kpiFl');
-      flEl.textContent = fmtF(Math.abs(a.fl));
-      flEl.className = `kpi-value ${a.fl < 0 ? 'c-purple' : 'c-green'}`;
-      document.getElementById('kpiFlSub').textContent = `CL (eff): ${a.clEff.toFixed(3)}`;
-      document.getElementById('kpiPd').textContent = fmtP(a.pd);
-      document.getElementById('kpiPdHp').textContent = `${(a.pd / 735.49875).toFixed(1)} pk`;
-      document.getElementById('kpiRe').textContent = fmtSci(a.re);
-      document.getElementById('kpiReSub').textContent = a.re > 5e5 ? 'Turbulent domein' : 'Overgang / Laminair';
-      document.getElementById('kpiCdA').textContent = `${(a.cdEff * v.area).toFixed(3)} m²`;
-      document.getElementById('kpiRatio').textContent = a.ld.toFixed(2);
-
-      const pExtra = document.getElementById('planeExtraRow');
-      pExtra.classList.toggle('hidden', v.category !== 'vliegtuig');
-      if (v.category === 'vliegtuig') {
-        document.getElementById('kpiAR').textContent = a.ar.toFixed(1);
-        document.getElementById('kpiSpan').textContent = v.span ? `b = ${v.span} m` : 'Geschat';
-        document.getElementById('kpiMach').textContent = a.mach.toFixed(2);
-        document.getElementById('kpiMachSub').textContent = a.mach >= 1 ? 'Supersoon' : a.mach > 0.8 ? 'Transsoon' : 'Subsoon';
+      const ov = document.getElementById('modelBadgeOverlay');
+      if (ov) {
+        const engCount = v.category === 'vliegtuig' ? ((v.geo.engines?.length || v.geo.props?.length || 0) + ' motoren') : v.shape;
+        const tailLbl = v.category === 'vliegtuig' ? (v.geo.tail || 'conventioneel') : `L ${v.length} m`;
+        const spanLbl = v.category === 'vliegtuig' ? `Span ${v.span || '-'} m` : `A ${v.area} m²`;
+        ov.textContent = `${v.short} · ${v.shape} · ${engCount} · ${tailLbl} · ${spanLbl}`;
       }
 
       // Info & formules tab
@@ -2517,12 +1957,22 @@
     document.getElementById('zoomOutBtn').addEventListener('click', () => state.zoom = Math.max(0.55, state.zoom / 1.18));
     document.getElementById('toggleVorticesBtn').addEventListener('click', e => {
       state.showVortices = !state.showVortices;
-      e.target.textContent = `Wervels: ${state.showVortices ? 'AAN' : 'UIT'}`;
+      e.target.textContent = `Tipwervels: ${state.showVortices ? 'AAN' : 'UIT'}`;
       e.target.classList.toggle('btn-cyan', state.showVortices);
+    });
+    document.getElementById('togglePropJetBtn').addEventListener('click', e => {
+      state.showPropJet = !state.showPropJet;
+      e.target.textContent = `Prop/Jet: ${state.showPropJet ? 'AAN' : 'UIT'}`;
+      e.target.classList.toggle('btn-cyan', state.showPropJet);
+    });
+    document.getElementById('toggleAnchorsBtn').addEventListener('click', e => {
+      state.showAnchors = !state.showAnchors;
+      e.target.textContent = `Ankers: ${state.showAnchors ? 'AAN' : 'UIT'}`;
+      e.target.classList.toggle('btn-cyan', state.showAnchors);
     });
     document.getElementById('toggleVectorsBtn').addEventListener('click', e => {
       state.showVectors = !state.showVectors;
-      e.target.textContent = `Vectoren: ${state.showVectors ? 'AAN' : 'UIT'}`;
+      e.target.textContent = `Krachten: ${state.showVectors ? 'AAN' : 'UIT'}`;
       e.target.classList.toggle('btn-amber', state.showVectors);
     });
     document.getElementById('gearBtn').addEventListener('click', e => {
