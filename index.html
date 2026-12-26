@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AeroProfiel 360° — Definitieve Editie</title>
+  <style>
+    /* =========================================================================
+       1. ONTWERPSYSTEEM & DARK-MODE CFD STIJLEN
+       Volledig zelfstandig CSS3 (geen externe fonts of frameworks nodig)
+       ========================================================================= */
+    :root {
+      --bg: #060a12;
+      --panel: #0e1624;
+      --panel-2: #131d30;
+      --panel-3: #19263e;
+      --border: #1e2d45;
+      --border-hi: #2f4569;
+      --text: #e6eef8;
+      --muted: #8ea1bd;
+      --dim: #5d708c;
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.22);
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #10b981;
+      --purple: #a855f7;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(6, 10, 18, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(16,185,129,0.12));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 1rem; font-weight: 700; letter-spacing: -0.015em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand .tag {
+      font-family: var(--font-mono); font-size: 10px; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 2px 6px; border-radius: 5px;
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    /* Segmented controls */
+    .seg-group {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      min-height: 36px; padding: 0 12px;
+      font-size: 12px; font-weight: 600;
+      border-radius: 6px; color: var(--muted);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    /* Hoofdcontainer */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+
+    /* Zoekbalk & Filter */
+    .selector-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-wrap { position: relative; flex: 1 1 240px; min-width: 0; }
+    .search-wrap svg {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: var(--muted); pointer-events: none;
+    }
+    .input, .select {
+      width: 100%;
+      min-height: 42px;
+      background: #09101d;
+      border: 1px solid var(--border-hi);
+      border-radius: var(--radius-sm);
+      padding: 0 11px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-wrap .input { padding-left: 36px; }
+    .input:focus, .select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px var(--cyan-glow);
+    }
+    .filter-select { flex: 0 1 190px; }
+
+    .btn {
+      min-height: 40px; padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-2);
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--panel-3); border-color: #3f5c8a; }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { min-height: 34px; padding: 0 10px; font-size: 11.5px; }
+    .btn-cyan {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: var(--cyan);
+    }
+    .btn-cyan:hover { background: rgba(56, 189, 248, 0.25); }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.48);
+      color: var(--amber);
+    }
+    .btn-green {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.48);
+      color: var(--green);
+    }
+    .btn-primary {
+      background: var(--cyan);
+      color: #05111e;
+      border-color: var(--cyan);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #60cefb; }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    /* Horizontaal scrollbare modelkiezer */
+    .chips-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 0 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #243652 transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chip {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: #0a1220;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #c8d6ea;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: all 0.12s ease;
+    }
+    .chip:hover { border-color: var(--border-hi); color: #fff; }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+    .paint-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      flex-shrink: 0; border: 1px solid rgba(255,255,255,0.45);
+    }
+    .chip-cd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      padding-left: 3px;
+      border-left: 1px solid var(--border);
+    }
+    .chip.active .chip-cd { color: #bae6fd; border-left-color: rgba(56,189,248,0.4); }
+
+    /* Tabs */
+    .main-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+    /* Hoofdlading Windtunnel */
+    .wt-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 1060px) {
+      .wt-grid { grid-template-columns: minmax(0, 1.95fr) minmax(320px, 1fr); }
+    }
+
+    /* Canvas Header & Stage */
+    .canvas-header {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      letter-spacing: 0.03em;
+    }
+    .badge-auto { background: rgba(56, 189, 248, 0.14); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
+    .badge-vliegtuig { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+    .badge-src { background: rgba(142, 161, 189, 0.12); color: #bdcde2; border-color: var(--border-hi); }
+    .badge-mach { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+    .badge-stall {
+      background: rgba(239, 68, 68, 0.24); color: #fecaca;
+      border-color: var(--red); font-weight: 700;
+      animation: stallPulse 0.85s infinite alternate;
+    }
+    @keyframes stallPulse { from { opacity: 0.72; } to { opacity: 1; } }
+
+    .canvas-title { font-size: 16px; font-weight: 700; margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .canvas-sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      background: radial-gradient(circle at 50% 42%, #132038 0%, #070d18 78%);
+      overflow: hidden;
+    }
+    @media (min-width: 640px) { .canvas-stage { height: 420px; } }
+    @media (min-width: 1060px) { .canvas-stage { height: 500px; } }
+    #windCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #windCanvas:active { cursor: grabbing; }
+
+    .canvas-hint {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(6, 10, 18, 0.76);
+      border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px;
+      font-size: 10.5px; color: var(--muted);
+      pointer-events: none;
+    }
+    .canvas-legend {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(6, 10, 18, 0.82);
+      border: 1px solid var(--border-hi);
+      border-radius: 7px; padding: 6px 9px;
+      pointer-events: none;
+      font-family: var(--font-mono); font-size: 9.5px; color: #cbd5e1;
+    }
+    .legend-bar {
+      width: 138px; height: 6px; border-radius: 99px; margin-top: 4px;
+      background: linear-gradient(90deg, #3b82f6 0%, #38bdf8 30%, #10b981 58%, #f59e0b 82%, #ef4444 100%);
+    }
+    .canvas-hud {
+      position: absolute; bottom: 10px; left: 10px; right: 56px;
+      display: flex; flex-wrap: wrap; gap: 8px;
+      pointer-events: none;
+      font-family: var(--font-mono); font-size: 10px; color: #dbe7f6;
+    }
+    .hud-pill {
+      background: rgba(6, 10, 18, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px;
+    }
+    .zoom-btns {
+      position: absolute; right: 10px; bottom: 10px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .zoom-btn {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: rgba(14, 22, 36, 0.92);
+      border: 1px solid var(--border-hi);
+      color: #fff; font-size: 18px; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .zoom-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* Toolbar onder canvas */
+    .canvas-toolbar {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(9, 15, 27, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tb-label { font-size: 10.5px; font-family: var(--font-mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 4px; }
+
+    /* Sliders */
+    .slider-block { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+    .slider-head label { color: #cbd5e1; font-weight: 500; }
+    .slider-val { font-family: var(--font-mono); color: var(--cyan); font-weight: 700; font-size: 13px; }
+    .slider-val.amber { color: var(--amber); }
+    .slider-ticks { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--dim); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px; border-radius: 99px;
+      background: #1d2b44; outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--cyan); border: 3px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--cyan), 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      background: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 0 10px rgba(245, 158, 11, 0.45);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--cyan); border: 3px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--cyan);
+    }
+    input[type="range"].amber-slider::-moz-range-thumb {
+      background: var(--amber); box-shadow: 0 0 0 1px var(--amber);
+    }
+
+    /* ISA boxen */
+    .isa-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+      text-align: center; font-family: var(--font-mono);
+    }
+    .isa-box { background: #09101d; border: 1px solid var(--border); border-radius: 7px; padding: 6px 3px; }
+    .isa-box .k { font-size: 9px; color: var(--dim); }
+    .isa-box .v { font-size: 11.5px; color: var(--text); font-weight: 700; margin-top: 1px; }
+    .isa-box .u { font-size: 8.5px; color: var(--dim); }
+
+    /* KPI Kaarten */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-card.wide { grid-column: span 2; }
+    .kpi-label { font-size: 11px; color: var(--muted); }
+    .kpi-value { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 10px; color: var(--dim); margin-top: 2px; }
+    .c-red { color: #f87171; }
+    .c-amber { color: var(--amber); }
+    .c-green { color: #34d399; }
+    .c-cyan { color: var(--cyan); }
+    .c-purple { color: #c084fc; }
+
+    /* Info & Formules tab */
+    .info-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 900px) { .info-grid { grid-template-columns: 1.15fr 1fr; } }
+    .spec-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      margin: 12px 0;
+    }
+    @media (min-width: 560px) { .spec-grid { grid-template-columns: repeat(3, 1fr); } }
+    .spec-item {
+      background: #09101d; border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px;
+    }
+    .spec-item .k { font-size: 10px; color: var(--dim); text-transform: uppercase; font-family: var(--font-mono); }
+    .spec-item .v { font-size: 13px; color: var(--text); font-weight: 600; margin-top: 2px; font-family: var(--font-mono); }
+    .feature-list { list-style: none; display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 10px; }
+    @media (min-width: 640px) { .feature-list { grid-template-columns: 1fr 1fr; } }
+    .feature-list li {
+      background: #09101d; border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #cbd5e1;
+      display: flex; gap: 7px; align-items: flex-start;
+    }
+    .feature-list li span.arrow { color: var(--cyan); font-weight: 700; }
+    .formula-card {
+      background: #09101d; border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-family: var(--font-mono); font-size: 11.5px;
+      margin-bottom: 8px;
+    }
+    .formula-card .eq { color: var(--muted); margin-bottom: 3px; }
+    .disclaimer-box {
+      margin-top: 12px; padding: 9px 11px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 8px; font-size: 11.5px; color: #d8c8aa;
+    }
+
+    /* Vergelijken tab */
+    .comp-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border); }
+    thead th { background: #09101d; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--muted); }
+    tbody tr:last-child td { border-bottom: none; }
+    .bar-group { margin-top: 14px; display: flex; flex-direction: column; gap: 11px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; margin-top: 3px; }
+    .bar-label { width: 84px; text-align: right; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 9px; background: #1a253b; border-radius: 99px; overflow: hidden; }
+    .bar-fill-a { height: 100%; background: var(--cyan); border-radius: 99px; transition: width 0.25s ease; }
+    .bar-fill-b { height: 100%; background: var(--amber); border-radius: 99px; transition: width 0.25s ease; }
+
+    /* Eigen voertuig formulier */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(4, 7, 13, 0.84); backdrop-filter: blur(5px);
+      display: grid; place-items: center; padding: 14px;
+    }
+    .modal {
+      width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border-hi);
+      border-radius: 14px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.6);
+    }
+    .modal-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .modal-foot {
+      padding: 11px 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <circle cx="12" cy="12" r="9.2" stroke-opacity="0.3"/>
+            <path d="M2.8 12c4.2-4.6 14.2-4.6 18.4 0" stroke-linecap="round"/>
+            <path d="M4.2 16c4.2-2.2 11.4-2.2 15.6 0" stroke-linecap="round" stroke-opacity="0.65"/>
+            <path d="M5.5 8c3.6-1.8 9.4-1.8 13 0" stroke-linecap="round" stroke-opacity="0.45"/>
+          </svg>
+        </div>
+        <div>
+          <h1>AeroProfiel 360° <span class="tag">Definitieve Editie</span></h1>
+          <p>44 unieke model-specifieke 3D-replica's • Live ISA &amp; CFD-windtunnel</p>
+        </div>
+      </div>
+
+      <div class="seg-group" role="tablist" aria-label="Categorie filter">
+        <button class="seg-btn active" data-cat="all">Alles (44)</button>
+        <button class="seg-btn" data-cat="auto">Auto's (21)</button>
+        <button class="seg-btn" data-cat="vliegtuig">Vliegtuigen (23)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- CATALOGUS, ZOEK & FILTER -->
+    <section class="card">
+      <div class="selector-top">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/>
+          </svg>
+          <input id="searchInput" class="input" type="search" placeholder="Zoek model (bv. 911 GT3 RS, F40, F1, G 63, Spitfire, Concorde, B-2, SR-71, A380)..." />
+        </div>
+        <select id="shapeFilter" class="select filter-select" aria-label="Filter op vormklasse">
+          <option value="all">Alle vormklassen</option>
+        </select>
+        <button id="openCustomBtn" class="btn btn-cyan">+ Eigen voertuig</button>
+        <button id="deleteCustomBtn" class="btn btn-danger btn-sm hidden">Verwijder</button>
+      </div>
+
+      <div id="chipsRow" class="chips-row" aria-label="Voertuigcatalogus"></div>
+    </section>
+
+    <!-- HOOFDTABS -->
+    <nav class="main-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tunnel">360° Windtunnel</button>
+      <button class="tab-btn" data-tab="info">Aerodynamisch Profiel &amp; Formules</button>
+      <button class="tab-btn" data-tab="compare">Vergelijken</button>
+    </nav>
+
+    <!-- TAB 1: 360° WINDTUNNEL -->
+    <section id="tab-tunnel" class="wt-grid">
+      <div class="card card-flush">
+        <div class="canvas-header">
+          <div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span id="catBadge" class="badge badge-auto">Auto</span>
+              <span id="shapeBadge" class="badge badge-src">sportwagen</span>
+              <span id="sourceBadge" class="badge badge-src">Gepubliceerd</span>
+              <span id="machBadge" class="badge badge-mach hidden">Mach 0.85</span>
+              <span id="stallBadge" class="badge badge-stall hidden">⚠ OVERTREK (STALL)</span>
+            </div>
+            <div id="activeName" class="canvas-title">Porsche 911 GT3 RS (992)</div>
+            <div id="activeSub" class="canvas-sub">2023 • Cd 0.390 • CL -1.250 • A 2.09 m² • L 4.57 m</div>
+          </div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <button id="gearBtn" class="btn btn-sm hidden">Gestel: UIT</button>
+            <button id="playPauseBtn" class="btn btn-sm">⏸ Pauze</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="windCanvas"></canvas>
+          <div class="canvas-hint">Sleep / veeg: 360° • Scroll / pinch: zoom</div>
+
+          <div id="colorLegend" class="canvas-legend">
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <span>Hoge P (traag)</span><span>Lage P (snel)</span>
+            </div>
+            <div class="legend-bar"></div>
+          </div>
+
+          <div class="canvas-hud">
+            <span class="hud-pill" id="hudSpeed">v = 200 km/u</span>
+            <span class="hud-pill" id="hudRho">ρ = 1.225 kg/m³</span>
+            <span class="hud-pill" id="hudCam">az 32° / el 18°</span>
+            <span class="hud-pill hidden" id="hudAoa" style="color:var(--amber);border-color:rgba(245,158,11,0.4);">α = 2.0°</span>
+          </div>
+
+          <div class="zoom-btns">
+            <button id="zoomInBtn" class="zoom-btn" aria-label="Inzoomen">+</button>
+            <button id="zoomOutBtn" class="zoom-btn" aria-label="Uitzoomen">−</button>
+          </div>
+        </div>
+
+        <div class="canvas-toolbar">
+          <div class="toolbar-row">
+            <div class="btn-group" aria-label="Modelweergave">
+              <span class="tb-label">Model:</span>
+              <button class="btn btn-sm btn-cyan render-btn" data-render="paint">Lak / Replica</button>
+              <button class="btn btn-sm render-btn" data-render="clay">Windtunnel-klei</button>
+              <button class="btn btn-sm render-btn" data-render="wire">Draadmodel</button>
+            </div>
+            <div class="btn-group" aria-label="Luchtstroom weergave">
+              <button class="btn btn-sm btn-cyan mode-btn" data-mode="pressure">Snelheid / Druk</button>
+              <button class="btn btn-sm mode-btn" data-mode="smoke">Rooklijnen</button>
+              <button id="toggleVorticesBtn" class="btn btn-sm btn-cyan">Wervels: AAN</button>
+              <button id="toggleVectorsBtn" class="btn btn-sm btn-amber">Vectoren: AAN</button>
+            </div>
+          </div>
+          <div class="toolbar-row">
+            <div class="btn-group" aria-label="Camera presets">
+              <span class="tb-label">Camera:</span>
+              <button class="btn btn-sm preset-btn" data-preset="side">Zijzicht</button>
+              <button class="btn btn-sm preset-btn" data-preset="iso">3/4 Voor</button>
+              <button class="btn btn-sm preset-btn" data-preset="front">Voor</button>
+              <button class="btn btn-sm preset-btn" data-preset="top">Boven</button>
+              <button class="btn btn-sm preset-btn" data-preset="rear">Achter</button>
+              <button class="btn btn-sm preset-btn" data-preset="bottom">Onder</button>
+              <button class="btn btn-sm preset-btn" data-preset="reset">Reset</button>
+              <button id="autoRotateBtn" class="btn btn-sm btn-green">Auto-360°: AAN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rechterkolom: Sliders & Live KPI's -->
+      <div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:13px;">Simulatieparameters</strong>
+            <button id="resetTypicalBtn" class="mono" style="font-size:11px;color:var(--cyan);text-decoration:underline;">Typische waarde</button>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label for="speedSlider">Luchtsnelheid (<span class="mono">v</span>)</label>
+              <div>
+                <span id="speedVal" class="slider-val">200 km/u</span>
+                <span id="speedExtraVal" class="mono" style="font-size:10.5px;color:var(--muted);">(55.6 m/s)</span>
+              </div>
+            </div>
+            <input id="speedSlider" type="range" min="20" max="320" step="5" value="200" />
+            <div class="slider-ticks"><span id="spdMin">20 km/u</span><span id="spdMax">320 km/u</span></div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label for="altSlider">Hoogte (<span class="mono">h</span>)</label>
+              <span id="altVal" class="slider-val">0 m</span>
+            </div>
+            <input id="altSlider" type="range" min="0" max="2500" step="50" value="0" />
+            <div class="slider-ticks"><span id="altMin">0 m (zeeniveau)</span><span id="altMax">2.500 m</span></div>
+          </div>
+
+          <div id="aoaBlock" class="slider-block hidden" style="padding-top:8px;border-top:1px solid var(--border);">
+            <div class="slider-head">
+              <label for="aoaSlider">Invalshoek (<span class="mono">α</span>)</label>
+              <span id="aoaVal" class="slider-val amber">2.0°</span>
+            </div>
+            <input id="aoaSlider" class="amber-slider" type="range" min="-4" max="22" step="0.5" value="2" />
+            <div class="slider-ticks"><span>-4°</span><span id="stallTick" style="color:#f87171;">Stall &gt; 15°</span><span>+22°</span></div>
+          </div>
+
+          <div class="slider-block" style="margin-bottom:10px;">
+            <div class="slider-head">
+              <label for="densitySlider">Stroomlijndichtheid</label>
+              <span id="densityVal" class="slider-val">Normaal</span>
+            </div>
+            <input id="densitySlider" type="range" min="1" max="3" step="1" value="2" />
+            <div class="slider-ticks"><span>Laag (snel)</span><span>Normaal</span><span>Hoog (CFD)</span></div>
+          </div>
+
+          <div class="isa-grid">
+            <div class="isa-box"><div class="k">ρ (lucht)</div><div id="isaRho" class="v">1.225</div><div class="u">kg/m³</div></div>
+            <div class="isa-box"><div class="k">Temp. T</div><div id="isaTemp" class="v">15.0</div><div class="u">°C</div></div>
+            <div class="isa-box"><div class="k">Druk p</div><div id="isaP" class="v">101.3</div><div class="u">kPa</div></div>
+            <div class="isa-box"><div class="k">Dyn. druk q</div><div id="isaQ" class="v">1.89</div><div class="u">kPa</div></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Luchtweerstand <span class="mono">Fd</span></div>
+            <div id="kpiFd" class="kpi-value c-red">1.54 kN</div>
+            <div id="kpiFdSub" class="kpi-sub">Cd (eff): 0.390</div>
+          </div>
+          <div class="kpi-card">
+            <div id="kpiFlLabel" class="kpi-label">Downforce ↓ <span class="mono">Fl</span></div>
+            <div id="kpiFl" class="kpi-value c-purple">4.94 kN</div>
+            <div id="kpiFlSub" class="kpi-sub">CL (eff): -1.250</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Benodigd verm. <span class="mono">Pd</span></div>
+            <div id="kpiPd" class="kpi-value c-cyan">85.6 kW</div>
+            <div id="kpiPdHp" class="kpi-sub">116.4 pk</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Reynoldsgetal <span class="mono">Re</span></div>
+            <div id="kpiRe" class="kpi-value">1.74e7</div>
+            <div id="kpiReSub" class="kpi-sub">Turbulent domein</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Weerstandsopp. <span class="mono">Cd·A</span></div>
+            <div id="kpiCdA" class="kpi-value">0.815 m²</div>
+            <div id="kpiCdASub" class="kpi-sub">Schaalt met v² / v³</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Verhouding <span class="mono">|L/D|</span></div>
+            <div id="kpiRatio" class="kpi-value c-green">3.21</div>
+            <div id="kpiRatioSub" class="kpi-sub">Aero-efficiëntie</div>
+          </div>
+          <div id="planeExtraRow" class="kpi-card wide hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <div class="kpi-label">Vleugelslankheid <span class="mono">AR = b²/S</span></div>
+              <div id="kpiAR" class="kpi-value">9.5</div>
+              <div id="kpiSpan" class="kpi-sub">b = 35.8 m</div>
+            </div>
+            <div>
+              <div class="kpi-label">Machgetal <span class="mono">M = v/a</span></div>
+              <div id="kpiMach" class="kpi-value c-purple">0.78</div>
+              <div id="kpiMachSub" class="kpi-sub">Subsoon</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AERO-INFO & FORMULES -->
+    <section id="tab-info" class="hidden info-grid">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <h2 style="font-size:17px;" id="infoTitle">Aerodynamisch profiel</h2>
+          <span id="infoSourceBadge" class="badge badge-src">Gepubliceerd</span>
+        </div>
+        <p id="infoSummary" style="font-size:13px;color:#cbd5e1;line-height:1.58;margin-top:8px;"></p>
+        <div id="infoSpecs" class="spec-grid"></div>
+        <h3 style="font-size:13px;margin-top:10px;color:var(--cyan);">Opmerkelijke ontwerpkenmerken</h3>
+        <ul id="infoFeatures" class="feature-list"></ul>
+        <div class="disclaimer-box">
+          <strong>Technische transparantie:</strong> De 3D-modellen zijn procedurele, maatvaste replica-benaderingen die volledig in JavaScript worden opgebouwd uit longitudinale dwarsdoorsneden (stations), vleugelprofielen en kenmerkende onderdelen. De weergegeven <span class="mono">Cd</span>- en <span class="mono">CL</span>-waarden zijn fabrieksopgaven, gepubliceerde kengetallen of realistische klassenschattingen — geen officiële CAD-windtunnelmetingen.
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:17px;margin-bottom:10px;">Live ingevulde formules</h2>
+        <div id="formulasWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VERGELIJKEN -->
+    <section id="tab-compare" class="hidden card">
+      <div class="comp-controls">
+        <div>
+          <h2 style="font-size:17px;">Modelvergelijking (ook auto vs. vliegtuig)</h2>
+          <p style="font-size:12px;color:var(--muted);">
+            Beide modellen berekend op <span id="compSpeedLbl" class="mono" style="color:var(--text);"></span> en hoogte <span id="compAltLbl" class="mono" style="color:var(--text);"></span>.
+          </p>
+        </div>
+        <select id="compareSelect" class="select" style="max-width:320px;"></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th id="compHeadA" style="color:var(--cyan);">Model A</th>
+              <th id="compHeadB" style="color:var(--amber);">Model B</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody" class="mono"></tbody>
+        </table>
+      </div>
+      <div id="compareBars" class="bar-group"></div>
+    </section>
+  </main>
+
+  <!-- MODAL: EIGEN VOERTUIG TOEVOEGEN -->
+  <div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modalTitle">Eigen voertuig of vliegtuig toevoegen</strong>
+        <button id="closeModalBtn" style="font-size:22px;color:var(--muted);line-height:1;">&times;</button>
+      </div>
+      <form id="customForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="mTemplate">3D-sjabloon (geometrie-basis)</label>
+            <select id="mTemplate" class="select"></select>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="mName">Merk &amp; modelnaam</label>
+              <input id="mName" class="input" required placeholder="bv. Mijn Trackday Coupé" />
+            </div>
+            <div class="field">
+              <label for="mPaint">Lakkleur</label>
+              <input id="mPaint" class="input" type="color" value="#38bdf8" style="padding:3px;cursor:pointer;" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="mSpeed">Typische snelheid (km/u)</label>
+              <input id="mSpeed" class="input mono" type="number" min="20" max="4000" step="5" required />
+            </div>
+            <div class="field">
+              <label for="mAlt">Typische hoogte (m)</label>
+              <input id="mAlt" class="input mono" type="number" min="0" max="20000" step="100" required />
+            </div>
+            <div class="field">
+              <label for="mCd">Weerstandscoëff. <span class="mono">Cd</span></label>
+              <input id="mCd" class="input mono" type="number" min="0.008" max="2.5" step="0.001" required />
+            </div>
+            <div class="field">
+              <label for="mCl">Liftcoëff. <span class="mono">CL</span> (- = downforce)</label>
+              <input id="mCl" class="input mono" type="number" min="-4.5" max="2.5" step="0.01" required />
+            </div>
+            <div class="field">
+              <label id="mAreaLbl" for="mArea">Frontaal opp. A (m²)</label>
+              <input id="mArea" class="input mono" type="number" min="0.5" max="1000" step="0.1" required />
+            </div>
+            <div class="field">
+              <label id="mLenLbl" for="mLen">Lengte L (m)</label>
+              <input id="mLen" class="input mono" type="number" min="0.4" max="100" step="0.1" required />
+            </div>
+          </div>
+          <div class="field hidden" id="mSpanWrap">
+            <label for="mSpan">Spanwijdte b (m) — voor vleugelslankheid AR</label>
+            <input id="mSpan" class="input mono" type="number" min="2" max="120" step="0.5" value="12" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" id="cancelModalBtn" class="btn">Annuleren</button>
+          <button type="submit" class="btn btn-primary">Opslaan &amp; simuleren</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       2. HULPFUNCTIES VOOR KLEUR, MATH & GEOMETRIE
+       ========================================================================= */
+    const STORAGE_KEY = 'aeroprofiel_360_definitief_v1';
+
+    function hexToRgb(hex) {
+      const h = (hex || '#38bdf8').replace('#', '');
+      const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function fmtF(n) {
+      const a = Math.abs(n);
+      if (a >= 1e6) return `${(n / 1e6).toFixed(2)} MN`;
+      if (a >= 1e3) return `${(n / 1e3).toFixed(2)} kN`;
+      return `${n.toFixed(0)} N`;
+    }
+    function fmtP(w) {
+      const kw = w / 1000;
+      if (kw >= 1000) return `${(kw / 1000).toFixed(2)} MW`;
+      if (kw >= 10) return `${kw.toFixed(1)} kW`;
+      return `${kw.toFixed(2)} kW`;
+    }
+    function fmtSci(x) {
+      if (!isFinite(x) || x === 0) return '0';
+      const e = Math.floor(Math.log10(Math.abs(x)));
+      return `${(x / Math.pow(10, e)).toFixed(2)}e${e}`;
+    }
+
+    // Helper om een station-array beknopt te schrijven: [x, yFloor, yBelt, yRoof, wFloor, wBelt, wRoof]
+    const S = (x, yFloor, yBelt, yRoof, wFloor, wBelt, wRoof) => ({ x, yFloor, yBelt, yRoof, wFloor, wBelt, wRoof });
+    // Helper voor vliegtuig-rompstation: [x, yBot, yTop, w]
+    const F = (x, yBot, yTop, w) => ({ x, yBot, yTop, w });
+
+    /* =========================================================================
+       3. CATALOGUS: 21 AUTO'S + 23 VLIEGTUIGEN = 44 UNIEKE 3D-MODELLEN
+       ========================================================================= */
+    const BASE_VEHICLES = [
+      // ===================== 21 AUTO'S =====================
+      {
+        id: 'fiat-500e', name: 'Fiat 500e', short: 'Fiat 500e', category: 'auto', shape: 'Stadsauto', year: 2023,
+        length: 3.63, width: 1.68, height: 1.53, wheelbase: 2.32, area: 2.08, cd: 0.31, cl: 0.14,
+        typicalSpeed: 100, maxSpeed: 160, typicalAlt: 0, engine: 'Elektrisch • 87 kW (118 pk)', paint: '#c29b7a', source: 'Gepubliceerd',
+        summary: 'Compacte elektrische stadsauto met korte, bolle neus, sterk afgerond dak en steile achterklep voor maximale binnenruimte op 3.63 m.',
+        features: ['Korte ronde neus verlaagt voetgangers- & stagnatiedruk', 'Gesloten EV-grille vermindert koelweerstand', 'Bol dak houdt stroming aan tot achterspoiler', 'Steile achterklep creëert relatief breed kielzog'],
+        geo: {
+          wb: 1.55, wr: 0.28, wz: 0.72, rim: '#d1d5db', glass: '#1a2f44',
+          stations: [
+            S(-1.22,0.18,0.52,0.55,0.58,0.68,0.60), S(-1.05,0.16,0.68,0.72,0.74,0.78,0.70),
+            S(-0.62,0.16,0.76,0.82,0.78,0.80,0.72), S(-0.22,0.16,0.80,1.30,0.78,0.80,0.60),
+            S( 0.45,0.16,0.81,1.35,0.78,0.80,0.60), S( 0.92,0.16,0.81,1.26,0.76,0.78,0.58),
+            S( 1.18,0.18,0.75,0.88,0.70,0.72,0.54), S( 1.26,0.22,0.66,0.70,0.60,0.62,0.50)
+          ],
+          parts: { spoiler: 'lip', grille: 'closed' }
+        }
+      },
+      {
+        id: 'vw-golf8', name: 'Volkswagen Golf VIII', short: 'VW Golf VIII', category: 'auto', shape: 'Hatchback', year: 2022,
+        length: 4.28, width: 1.79, height: 1.49, wheelbase: 2.62, area: 2.21, cd: 0.275, cl: 0.10,
+        typicalSpeed: 120, maxSpeed: 250, typicalAlt: 0, engine: '1.5 eTSI • 110 kW (150 pk)', paint: '#2d6ea3', source: 'Fabrieksopgave',
+        summary: 'Referentie-hatchback met vlakke bodemplaat, geoptimaliseerde neus en kenmerkende brede C-stijl die overgaat in een dakrandspoiler.',
+        features: ['Gladde voorbumper & lage grille verlagen Cd naar 0.275', 'Vlakke onderzijde minimaliseert wielkastturbulentie', 'Dakrandspoiler reguleert loslating achterruit', 'Herkenbare rechte daklijn met efficiënt kielzog'],
+        geo: {
+          wb: 1.72, wr: 0.29, wz: 0.77, rim: '#cbd5e1', glass: '#182b3f',
+          stations: [
+            S(-1.38,0.17,0.50,0.53,0.68,0.74,0.68), S(-1.18,0.15,0.66,0.70,0.78,0.83,0.76),
+            S(-0.62,0.15,0.74,0.80,0.81,0.84,0.76), S(-0.18,0.15,0.78,1.26,0.81,0.84,0.64),
+            S( 0.58,0.15,0.80,1.28,0.81,0.84,0.64), S( 1.08,0.15,0.80,1.23,0.79,0.81,0.61),
+            S( 1.32,0.18,0.76,0.88,0.74,0.76,0.58), S( 1.38,0.22,0.66,0.68,0.64,0.66,0.54)
+          ],
+          parts: { spoiler: 'roof', grille: 'wide' }
+        }
+      },
+      {
+        id: 'toyota-prius5', name: 'Toyota Prius (5e gen)', short: 'Toyota Prius 5', category: 'auto', shape: 'Liftback', year: 2024,
+        length: 4.60, width: 1.78, height: 1.43, wheelbase: 2.75, area: 2.16, cd: 0.24, cl: 0.04,
+        typicalSpeed: 120, maxSpeed: 190, typicalAlt: 0, engine: '2.0 Hybride • 164 kW (223 pk)', paint: '#d4d82e', source: 'Fabrieksopgave',
+        summary: 'Extreem lage wig-liftback met een uitzonderlijk vlak hellende voorruit en spitse kammback-achterzijde voor minimaal snelwegverbruik.',
+        features: ['Sterk hellende voorruit verkleint stagnatiezone', 'Top van het dak ligt precies boven de voorstoelen', 'Spitse kammback vermindert onderdruk achteraan', 'Actieve grille-kleppen en vlakke batterijbodem'],
+        geo: {
+          wb: 1.82, wr: 0.28, wz: 0.76, rim: '#94a3b8', glass: '#132638',
+          stations: [
+            S(-1.46,0.15,0.36,0.40,0.66,0.74,0.64), S(-1.18,0.14,0.56,0.60,0.78,0.82,0.74),
+            S(-0.62,0.14,0.70,0.76,0.80,0.84,0.75), S( 0.05,0.14,0.75,1.22,0.80,0.84,0.62),
+            S( 0.56,0.14,0.78,1.15,0.80,0.83,0.60), S( 1.18,0.15,0.80,0.88,0.77,0.79,0.58),
+            S( 1.42,0.19,0.76,0.80,0.68,0.70,0.54)
+          ],
+          parts: { spoiler: 'lip', grille: 'closed' }
+        }
+      },
+      {
+        id: 'tesla-m3', name: 'Tesla Model 3 Highland', short: 'Model 3 Highland', category: 'auto', shape: 'Sedan', year: 2024,
+        length: 4.72, width: 1.85, height: 1.44, wheelbase: 2.88, area: 2.22, cd: 0.219, cl: 0.04,
+        typicalSpeed: 130, maxSpeed: 260, typicalAlt: 0, engine: 'Dual Motor EV • 366 kW', paint: '#d4dce6', source: 'Fabrieksopgave',
+        summary: 'Een van de meest gestroomlijnde productiesedans dankzij de strak gesloten neus, vlakke onderzijde en doorlopende glazen dakboog.',
+        features: ['Cd van 0.219 door gesloten voorbumper', 'Doorlopende boog van voorruit naar achterruit', 'Verzonken deurgrepen & aero-wieldoppen', 'Subtiele kofferbaklip voor schone loslating'],
+        geo: {
+          wb: 1.86, wr: 0.29, wz: 0.79, rim: '#64748b', glass: '#0f2233',
+          stations: [
+            S(-1.50,0.15,0.44,0.46,0.70,0.78,0.68), S(-1.24,0.14,0.62,0.65,0.82,0.86,0.78),
+            S(-0.68,0.14,0.72,0.76,0.84,0.88,0.79), S(-0.12,0.14,0.76,1.24,0.84,0.88,0.65),
+            S( 0.56,0.14,0.79,1.22,0.84,0.88,0.64), S( 1.15,0.14,0.82,0.88,0.81,0.84,0.62),
+            S( 1.46,0.19,0.78,0.82,0.74,0.76,0.58)
+          ],
+          parts: { spoiler: 'lip', grille: 'closed', lightbarRear: true }
+        }
+      },
+      {
+        id: 'mercedes-eqs', name: 'Mercedes-Benz EQS 450+', short: 'Mercedes EQS', category: 'auto', shape: 'Sedan', year: 2023,
+        length: 5.22, width: 1.93, height: 1.51, wheelbase: 3.21, area: 2.51, cd: 0.20, cl: 0.03,
+        typicalSpeed: 130, maxSpeed: 250, typicalAlt: 0, engine: 'Elektrisch • 265 kW (360 pk)', paint: '#7b8fa6', source: 'Fabrieksopgave',
+        summary: 'Iconisch one-bow druppelprofiel uit de windtunnel van Stuttgart met de laagste seriewaarde ter wereld (Cd = 0.20).',
+        features: ['Continu one-bow daklijn houdt stroming laminair', 'Korte motorkap voorkomt onnodig drukverlies', 'Volledig gladde onderbodem zonder uitlaat', 'Groot frontaal oppervlak door luxe formaat'],
+        geo: {
+          wb: 2.02, wr: 0.30, wz: 0.82, rim: '#cbd5e1', glass: '#112436',
+          stations: [
+            S(-1.60,0.16,0.48,0.51,0.72,0.82,0.72), S(-1.32,0.14,0.68,0.72,0.84,0.90,0.82),
+            S(-0.82,0.14,0.78,1.06,0.86,0.92,0.76), S(-0.18,0.14,0.82,1.34,0.86,0.92,0.68),
+            S( 0.58,0.14,0.84,1.32,0.86,0.92,0.66), S( 1.24,0.15,0.86,0.96,0.82,0.86,0.64),
+            S( 1.56,0.20,0.80,0.84,0.74,0.78,0.58)
+          ],
+          parts: { spoiler: 'lip', grille: 'closed', lightbarRear: true }
+        }
+      },
+      {
+        id: 'bmw-m3-g80', name: 'BMW M3 Competition (G80)', short: 'BMW M3 (G80)', category: 'auto', shape: 'Sedan', year: 2023,
+        length: 4.79, width: 1.90, height: 1.43, wheelbase: 2.86, area: 2.28, cd: 0.33, cl: -0.08,
+        typicalSpeed: 180, maxSpeed: 290, typicalAlt: 0, engine: '3.0 Twin-Turbo I6 • 510 pk', paint: '#1f7a4c', source: 'Gepubliceerd',
+        summary: 'Sportsedan met opvallende verticale dubbele nierengrille voor maximale koeling, uitgeklopte wielkasten en quad-uitlaatdiffuser.',
+        features: ['Enorme dubbele nierengrille levert veel koelstroom', 'Brede spatborden & Air Curtains voor remkoeling', 'Zwarte kofferbaklip beperkt achteras-lift', 'Diepe diffuser rond 4 uitlaatpijpen'],
+        geo: {
+          wb: 1.84, wr: 0.30, wz: 0.83, rim: '#1f2937', glass: '#132436',
+          stations: [
+            S(-1.50,0.14,0.50,0.53,0.76,0.84,0.76), S(-1.22,0.13,0.68,0.72,0.88,0.92,0.82),
+            S(-0.56,0.13,0.75,0.78,0.88,0.92,0.80), S(-0.14,0.13,0.79,1.24,0.88,0.92,0.66),
+            S( 0.56,0.13,0.81,1.25,0.88,0.93,0.65), S( 1.06,0.14,0.82,0.88,0.86,0.90,0.64),
+            S( 1.48,0.16,0.79,0.82,0.80,0.84,0.62)
+          ],
+          parts: { spoiler: 'lip', grille: 'kidney', diffuser: true, quadExhaust: true, splitter: true }
+        }
+      },
+      {
+        id: 'audi-rs6-c8', name: 'Audi RS6 Avant (C8)', short: 'Audi RS6 Avant', category: 'auto', shape: 'Stationwagen', year: 2023,
+        length: 4.99, width: 1.95, height: 1.46, wheelbase: 2.93, area: 2.41, cd: 0.31, cl: -0.04,
+        typicalSpeed: 180, maxSpeed: 305, typicalAlt: 0, engine: '4.0 Twin-Turbo V8 • 600 pk', paint: '#6b7785', source: 'Gepubliceerd',
+        summary: 'Zeer brede prestatie-stationwagen met lange vlakke daklijn, dakrails, zware achterdiffuser en dakrandspoiler.',
+        features: ['Lange daklijn houdt stroming langer aangehecht', 'Brede uitgeklopte wielkasten voor 22-inch velgen', 'Functionele dakspoiler & grote diffuser', 'Dakrails voegen kleine lokale weerstand toe'],
+        geo: {
+          wb: 1.92, wr: 0.31, wz: 0.86, rim: '#94a3b8', glass: '#102132',
+          stations: [
+            S(-1.56,0.15,0.50,0.53,0.78,0.86,0.78), S(-1.26,0.13,0.68,0.72,0.90,0.95,0.86),
+            S(-0.58,0.13,0.76,0.80,0.90,0.95,0.84), S(-0.12,0.13,0.80,1.26,0.90,0.95,0.68),
+            S( 0.82,0.13,0.82,1.26,0.90,0.95,0.67), S( 1.32,0.14,0.83,1.22,0.86,0.91,0.65),
+            S( 1.54,0.16,0.79,0.84,0.82,0.86,0.64)
+          ],
+          parts: { spoiler: 'roof', roofRails: true, grille: 'wide', diffuser: true, quadExhaust: true }
+        }
+      },
+      {
+        id: 'subaru-wrx-sti', name: 'Subaru Impreza WRX STI', short: 'WRX STI', category: 'auto', shape: 'Sedan', year: 2020,
+        length: 4.59, width: 1.80, height: 1.47, wheelbase: 2.65, area: 2.24, cd: 0.36, cl: -0.22,
+        typicalSpeed: 160, maxSpeed: 255, typicalAlt: 0, engine: '2.5 Boxer Turbo • 310 pk', paint: '#1d4ed8', source: 'Schatting',
+        summary: 'Rally-icoon met prominente motorkap-luchthapper (intercooler scoop), hoge hoekige achtervleugel en gouden velgen.',
+        features: ['Grote hood-scoop drukt lucht naar top-mount intercooler', 'Hoge hoekige achtervleugel levert stabiliteit', 'Duidelijke drag-toename door scoop & vleugel', 'Diffuser met 4 ronde rally-einddempers'],
+        geo: {
+          wb: 1.72, wr: 0.29, wz: 0.78, rim: '#eab308', glass: '#132436',
+          stations: [
+            S(-1.42,0.16,0.52,0.56,0.72,0.78,0.70), S(-1.14,0.14,0.68,0.72,0.82,0.86,0.78),
+            S(-0.56,0.14,0.76,0.80,0.82,0.86,0.78), S(-0.14,0.14,0.80,1.26,0.82,0.86,0.64),
+            S( 0.56,0.14,0.82,1.25,0.82,0.86,0.63), S( 1.06,0.15,0.83,0.87,0.79,0.82,0.62),
+            S( 1.40,0.18,0.80,0.83,0.74,0.78,0.60)
+          ],
+          parts: { scoop: true, wing: 'rally', diffuser: true, quadExhaust: true, grille: 'wide' }
+        }
+      },
+      {
+        id: 'vw-id-buzz', name: 'Volkswagen ID. Buzz', short: 'VW ID. Buzz', category: 'auto', shape: 'MPV / Bus', year: 2024,
+        length: 4.71, width: 1.99, height: 1.93, wheelbase: 2.99, area: 3.18, cd: 0.285, cl: 0.14,
+        typicalSpeed: 110, maxSpeed: 145, typicalAlt: 0, engine: 'Elektrisch • 150 kW (204 pk)', paint: '#eab308', source: 'Fabrieksopgave',
+        summary: 'Moderne retro-bus met opmerkelijk lage Cd (0.285) voor een busje, maar een groot frontaal oppervlak (3.18 m²).',
+        features: ['Zeer korte stompe neus verlaagt wielbasis-verlies', 'Opvallend lage Cd voor een bijna verticale achterkant', 'Groot frontaal oppervlak domineert snelwegverbruik', 'Afgeronde A-stijlen drukken windgeruis'],
+        geo: {
+          wb: 1.92, wr: 0.32, wz: 0.86, rim: '#e2e8f0', glass: '#13283d',
+          stations: [
+            S(-1.52,0.20,0.76,0.82,0.76,0.88,0.80), S(-1.30,0.18,0.88,1.22,0.88,0.96,0.84),
+            S(-0.88,0.18,0.94,1.64,0.90,0.96,0.80), S( 0.00,0.18,0.95,1.68,0.90,0.96,0.80),
+            S( 1.24,0.18,0.95,1.66,0.90,0.96,0.80), S( 1.48,0.22,0.92,1.56,0.84,0.90,0.76),
+            S( 1.54,0.24,0.88,1.02,0.78,0.84,0.72)
+          ],
+          parts: { spoiler: 'roof', grille: 'closed', lightbarRear: true }
+        }
+      },
+      {
+        id: 'mb-g63', name: 'Mercedes-Benz G 63 AMG (W463)', short: 'Mercedes G 63', category: 'auto', shape: 'SUV', year: 2023,
+        length: 4.87, width: 1.98, height: 1.97, wheelbase: 2.89, area: 3.35, cd: 0.54, cl: 0.22,
+        typicalSpeed: 120, maxSpeed: 220, typicalAlt: 0, engine: '4.0 Twin-Turbo V8 • 585 pk', paint: '#1f2937', source: 'Gepubliceerd',
+        summary: 'Aerodynamisch tegenbeeld: vlakke rechtopstaande voorruit, blokkige spatborden en reservewiel zorgen voor een enorme Cd van 0.54.',
+        features: ['Cd = 0.54 en A = 3.35 m² (Cd·A ≈ 1.81 m²!)', 'Vlakke voorruit creëert maximale stagnatiedruk', 'Uitstekende spatborden & side-pipes verstoren flank', 'Massief lagedruk-kielzog achter reservewiel'],
+        geo: {
+          wb: 1.84, wr: 0.35, wz: 0.88, rim: '#111827', glass: '#1a2d40',
+          stations: [
+            S(-1.52,0.28,0.98,1.00,0.86,0.94,0.88), S(-1.12,0.26,1.02,1.06,0.94,0.98,0.92),
+            S(-0.56,0.26,1.04,1.06,0.94,0.98,0.92), S(-0.32,0.26,1.06,1.72,0.94,0.98,0.88),
+            S( 1.24,0.26,1.06,1.72,0.94,0.98,0.88), S( 1.48,0.28,1.04,1.68,0.92,0.96,0.86)
+          ],
+          parts: { spareWheel: true, sidePipes: true, grille: 'wide' }
+        }
+      },
+      {
+        id: 'range-rover-l460', name: 'Range Rover (L460)', short: 'Range Rover', category: 'auto', shape: 'SUV', year: 2023,
+        length: 5.05, width: 2.00, height: 1.87, wheelbase: 3.00, area: 3.25, cd: 0.30, cl: 0.14,
+        typicalSpeed: 120, maxSpeed: 240, typicalAlt: 0, engine: '4.4 Twin-Turbo V8 • 530 pk', paint: '#3c5249', source: 'Fabrieksopgave',
+        summary: 'Indrukwekkend lage Cd (0.30) voor een grote luxe SUV door verzonken ruiten en deurgrepen, maar het frontale oppervlak blijft gigantisch.',
+        features: ['Verzonken raamstijlen geven zwevend-dak effect', 'Actieve luchtvering verlaagt op snelwegsnelheid', 'Cd = 0.30 is uitzonderlijk goed voor een L460', 'Enorm frontaal oppervlak (3.25 m²) blijft bepalend'],
+        geo: {
+          wb: 1.94, wr: 0.34, wz: 0.88, rim: '#cbd5e1', glass: '#0e1d2d',
+          stations: [
+            S(-1.58,0.24,0.84,0.88,0.82,0.92,0.86), S(-1.26,0.22,0.94,0.98,0.92,0.98,0.92),
+            S(-0.62,0.22,0.98,1.02,0.92,0.98,0.92), S(-0.18,0.22,1.00,1.58,0.92,0.98,0.84),
+            S( 1.18,0.22,1.02,1.55,0.92,0.98,0.82), S( 1.50,0.24,0.98,1.42,0.88,0.94,0.78),
+            S( 1.58,0.26,0.94,1.00,0.82,0.88,0.76)
+          ],
+          parts: { spoiler: 'roof', grille: 'wide' }
+        }
+      },
+      {
+        id: 'ford-f150-raptor', name: 'Ford F-150 Raptor', short: 'F-150 Raptor', category: 'auto', shape: 'Pick-up', year: 2023,
+        length: 5.91, width: 2.20, height: 2.03, wheelbase: 3.69, area: 3.80, cd: 0.44, cl: 0.22,
+        typicalSpeed: 110, maxSpeed: 190, typicalAlt: 0, engine: '3.5 EcoBoost V6 • 450 pk', paint: '#ea580c', source: 'Schatting',
+        summary: 'Crew-cab pick-up met massieve grille en open laadbak. De open laadbak fungeert als reusachtige wervelval die luchtweerstand opjaagt.',
+        features: ['Open laadbak creëert sterke recirculatiewervel', 'Extreem frontaal oppervlak (3.80 m²)', 'Hoge terreinbanden geven hoge onderbodemturbulentie', 'Tonneau-cover kan verbruik met ~5% verbeteren'],
+        geo: {
+          wb: 2.15, wr: 0.36, wz: 0.94, rim: '#1e293b', glass: '#132436',
+          stations: [
+            S(-1.72,0.28,0.94,0.98,0.88,0.98,0.92), S(-1.32,0.26,1.04,1.08,0.98,1.06,1.00),
+            S(-0.78,0.26,1.06,1.10,0.98,1.06,1.00), S(-0.46,0.26,1.08,1.68,0.98,1.06,0.90),
+            S( 0.38,0.26,1.08,1.68,0.98,1.06,0.90), S( 0.48,0.26,1.06,1.08,0.96,1.04,0.96),
+            S( 1.66,0.28,1.06,1.08,0.96,1.04,0.96)
+          ],
+          parts: { truckBed: true, grille: 'wide' }
+        }
+      },
+      {
+        id: 'mazda-mx5-nd', name: 'Mazda MX-5 (ND)', short: 'Mazda MX-5 ND', category: 'auto', shape: 'Roadster', year: 2023,
+        length: 3.92, width: 1.74, height: 1.23, wheelbase: 2.31, area: 1.79, cd: 0.31, cl: 0.08,
+        typicalSpeed: 120, maxSpeed: 220, typicalAlt: 0, engine: '2.0 Skyactiv-G • 184 pk', paint: '#b91c1c', source: 'Gepubliceerd',
+        summary: 'Vederlichte, compacte roadster met lange ronde motorkap en extreem klein frontaal oppervlak (1.79 m²).',
+        features: ['Zeer klein frontaal oppervlak (1.79 m²)', 'Open cockpit geeft extra turbulentie bij open dak', 'Korte achterkant met subtiele lipspoiler', 'Laag zwaartepunt minimaliseert rol-effecten'],
+        geo: {
+          wb: 1.60, wr: 0.27, wz: 0.74, rim: '#334155', glass: '#183047',
+          stations: [
+            S(-1.32,0.14,0.40,0.43,0.62,0.72,0.64), S(-1.00,0.13,0.58,0.62,0.74,0.80,0.72),
+            S(-0.22,0.13,0.68,0.72,0.76,0.80,0.72), S( 0.05,0.13,0.70,1.06,0.76,0.80,0.60),
+            S( 0.56,0.13,0.72,1.04,0.76,0.80,0.58), S( 0.96,0.14,0.74,0.78,0.74,0.76,0.58),
+            S( 1.28,0.17,0.70,0.72,0.66,0.70,0.54)
+          ],
+          parts: { spoiler: 'lip', grille: 'wide', openTop: true }
+        }
+      },
+      {
+        id: 'ford-mustang-s650', name: 'Ford Mustang GT (S650)', short: 'Mustang GT S650', category: 'auto', shape: 'Sportwagen', year: 2024,
+        length: 4.81, width: 1.92, height: 1.40, wheelbase: 2.72, area: 2.21, cd: 0.33, cl: -0.06,
+        typicalSpeed: 160, maxSpeed: 250, typicalAlt: 0, engine: '5.0 Coyote V8 • 446 pk', paint: '#1e3a8a', source: 'Schatting',
+        summary: 'Klassieke fastback-proporties met een lange gespierde motorkap, teruggeplaatste cabine en scherp aflopende achterruit.',
+        features: ['Lange motorkap met functionele hitte-afvoer', 'Fastback daklijn sluit stroming strak aan', 'Subtiele achterlip en quad-uitlaten', 'Brede grille voor grote V8-koelradiator'],
+        geo: {
+          wb: 1.78, wr: 0.30, wz: 0.84, rim: '#475569', glass: '#112233',
+          stations: [
+            S(-1.54,0.15,0.48,0.52,0.74,0.84,0.76), S(-1.18,0.13,0.66,0.70,0.86,0.92,0.84),
+            S(-0.32,0.13,0.74,0.78,0.86,0.92,0.82), S( 0.08,0.13,0.78,1.20,0.86,0.92,0.64),
+            S( 0.62,0.13,0.80,1.16,0.86,0.92,0.63), S( 1.24,0.14,0.82,0.86,0.82,0.86,0.64),
+            S( 1.52,0.17,0.78,0.81,0.78,0.82,0.60)
+          ],
+          parts: { spoiler: 'lip', grille: 'wide', diffuser: true, quadExhaust: true }
+        }
+      },
+      {
+        id: 'corvette-c8', name: 'Chevrolet Corvette C8 Stingray', short: 'Corvette C8', category: 'auto', shape: 'Sportwagen', year: 2023,
+        length: 4.63, width: 1.93, height: 1.23, wheelbase: 2.72, area: 2.02, cd: 0.32, cl: -0.25,
+        typicalSpeed: 200, maxSpeed: 312, typicalAlt: 0, engine: '6.2 LT2 V8 • 495 pk', paint: '#0284c7', source: 'Gepubliceerd',
+        summary: 'Middenmotor sportwagen met scherpe wig-neus, grote zij-inlaten (boemerang) voor de V8 en een compacte achtervleugel.',
+        features: ['Lage neus & voor-splitter beperken lift vooraan', 'Grote zij-inlaten voeden V8 achter de stoelen', 'Achtervleugel + vlakke vloer voor track-stabiliteit', 'Scherpe achterkant genereert schoon kielzog'],
+        geo: {
+          wb: 1.80, wr: 0.29, wz: 0.85, rim: '#1e293b', glass: '#0e2133',
+          stations: [
+            S(-1.50,0.12,0.34,0.38,0.72,0.82,0.72), S(-1.14,0.11,0.52,0.56,0.86,0.92,0.80),
+            S(-0.52,0.11,0.62,0.66,0.86,0.92,0.80), S(-0.08,0.11,0.66,1.08,0.86,0.94,0.60),
+            S( 0.56,0.11,0.72,1.04,0.88,0.94,0.60), S( 1.24,0.12,0.76,0.80,0.84,0.90,0.64),
+            S( 1.48,0.16,0.72,0.76,0.78,0.82,0.60)
+          ],
+          parts: { wing: 'gt', sideIntakes: true, splitter: true, diffuser: true, quadExhaust: true }
+        }
+      },
+      {
+        id: 'ferrari-f40', name: 'Ferrari F40', short: 'Ferrari F40', category: 'auto', shape: 'Supercar', year: 1989,
+        length: 4.36, width: 1.97, height: 1.12, wheelbase: 2.45, area: 1.84, cd: 0.34, cl: -0.28,
+        typicalSpeed: 240, maxSpeed: 324, typicalAlt: 0, engine: '2.9 Twin-Turbo V8 • 478 pk', paint: '#dc2626', source: 'Gepubliceerd',
+        summary: 'Legendarische 80s-wig met NACA-luchtinlaten, extreem lage neus en de iconische geïntegreerde vierkante box-achtervleugel.',
+        features: ['Extreem lage wigvorm voor lage weerstand (1.84 m²)', 'Iconische NACA-ducts koelen olie & intercoolers', 'Grote box-achtervleugel stabiliseert boven 300 km/u', 'Vlakke koolstof-onderzijde met vroege diffuser'],
+        geo: {
+          wb: 1.66, wr: 0.28, wz: 0.86, rim: '#d1d5db', glass: '#1a2634',
+          stations: [
+            S(-1.44,0.12,0.32,0.35,0.76,0.84,0.78), S(-1.08,0.11,0.48,0.52,0.88,0.94,0.86),
+            S(-0.46,0.11,0.56,0.60,0.88,0.94,0.84), S(-0.02,0.11,0.60,1.02,0.88,0.96,0.62),
+            S( 0.56,0.11,0.66,0.96,0.90,0.96,0.64), S( 1.24,0.12,0.72,0.76,0.88,0.94,0.72),
+            S( 1.44,0.16,0.68,0.72,0.84,0.90,0.70)
+          ],
+          parts: { wing: 'f40box', sideIntakes: true, diffuser: true, splitter: true }
+        }
+      },
+      {
+        id: 'lambo-aventador', name: 'Lamborghini Aventador LP700-4', short: 'Aventador', category: 'auto', shape: 'Supercar', year: 2015,
+        length: 4.78, width: 2.03, height: 1.14, wheelbase: 2.70, area: 1.96, cd: 0.35, cl: -0.35,
+        typicalSpeed: 260, maxSpeed: 350, typicalAlt: 0, engine: '6.5 V12 • 700 pk', paint: '#f97316', source: 'Schatting',
+        summary: 'Scherp gehoekte stealth-wig met hexagonale neusinlaten en een extreem laag dak van slechts 1.14 meter hoog.',
+        features: ['Ultralage 1.14 m daklijn snijdt scherp door lucht', 'Hoekige zij-inlaten voor V12-warmtewisselaars', 'Actieve achterspoiler klapt uit boven 130 km/u', 'Grote diffuser compenseert afwezigheid vaste vleugel'],
+        geo: {
+          wb: 1.82, wr: 0.29, wz: 0.89, rim: '#111827', glass: '#0e1d2e',
+          stations: [
+            S(-1.58,0.11,0.30,0.33,0.78,0.88,0.76), S(-1.14,0.10,0.48,0.52,0.92,0.98,0.86),
+            S(-0.46,0.10,0.56,0.60,0.94,1.00,0.86), S( 0.00,0.10,0.62,1.02,0.94,1.00,0.58),
+            S( 0.62,0.10,0.68,0.92,0.94,1.00,0.62), S( 1.32,0.11,0.72,0.76,0.90,0.96,0.66),
+            S( 1.54,0.15,0.68,0.72,0.84,0.88,0.64)
+          ],
+          parts: { spoiler: 'lip', sideIntakes: true, splitter: true, diffuser: true }
+        }
+      },
+      {
+        id: 'mclaren-p1', name: 'McLaren P1', short: 'McLaren P1', category: 'auto', shape: 'Hypercar', year: 2015,
+        length: 4.59, width: 1.95, height: 1.19, wheelbase: 2.67, area: 1.94, cd: 0.34, cl: -0.95,
+        typicalSpeed: 240, maxSpeed: 350, typicalAlt: 0, engine: '3.8 V8 Hybride • 916 pk', paint: '#f59e0b', source: 'Gepubliceerd',
+        summary: 'Druppelvormige cockpitkoepel met diepe boemerang-luchtkanalen in de deuren en een hoge hydraulische achtervleugel.',
+        features: ['Actieve achtervleugel levert > 600 kg downforce', 'DRS-functie vlakt vleugel af op rechte stukken', 'Diepe zijtunnels sturen lucht naar achterdiffuser', 'Druppelkoepel minimaliseert achterwaarts kielzog'],
+        geo: {
+          wb: 1.78, wr: 0.29, wz: 0.85, rim: '#1f2937', glass: '#0c1c2c',
+          stations: [
+            S(-1.50,0.11,0.34,0.38,0.74,0.84,0.74), S(-1.12,0.10,0.52,0.56,0.88,0.94,0.82),
+            S(-0.48,0.10,0.58,0.64,0.84,0.92,0.76), S(-0.04,0.10,0.64,1.06,0.84,0.92,0.54),
+            S( 0.54,0.10,0.68,0.98,0.88,0.94,0.56), S( 1.24,0.11,0.70,0.74,0.86,0.92,0.62),
+            S( 1.48,0.15,0.66,0.70,0.78,0.82,0.58)
+          ],
+          parts: { wing: 'swan', sideIntakes: true, splitter: true, diffuser: true }
+        }
+      },
+      {
+        id: 'bugatti-chiron', name: 'Bugatti Chiron', short: 'Bugatti Chiron', category: 'auto', shape: 'Hypercar', year: 2022,
+        length: 4.54, width: 2.04, height: 1.21, wheelbase: 2.71, area: 2.07, cd: 0.36, cl: -0.38,
+        typicalSpeed: 300, maxSpeed: 420, typicalAlt: 0, engine: '8.0 W16 Quad-Turbo • 1500 pk', paint: '#1d4ed8', source: 'Fabrieksopgave',
+        summary: 'Hypercar voor 400+ km/u met hoefijzergrille, iconische C-lijn koelinlaat en hydraulische achtervleugel die ook als luchtrem werkt.',
+        features: ['Enorme koelstroom voor 1500 pk W16-motor', 'Top Speed-sleutel verlaagt vleugel voor lage Cd', 'Achtervleugel werkt bij remmen als luchtrem', 'Vermogen schaalt met v³ (400 km/u is extreem)'],
+        geo: {
+          wb: 1.80, wr: 0.30, wz: 0.90, rim: '#cbd5e1', glass: '#0e2030',
+          stations: [
+            S(-1.48,0.12,0.40,0.44,0.78,0.88,0.80), S(-1.12,0.11,0.58,0.62,0.94,1.00,0.90),
+            S(-0.46,0.11,0.66,0.70,0.94,1.00,0.88), S(-0.02,0.11,0.70,1.08,0.94,1.00,0.64),
+            S( 0.56,0.11,0.74,1.04,0.96,1.02,0.66), S( 1.22,0.12,0.76,0.80,0.92,0.98,0.70),
+            S( 1.46,0.16,0.72,0.76,0.86,0.92,0.68)
+          ],
+          parts: { wing: 'gt', sideIntakes: true, grille: 'horseshoe', diffuser: true, lightbarRear: true }
+        }
+      },
+      {
+        id: 'porsche-gt3rs', name: 'Porsche 911 GT3 RS (992)', short: '911 GT3 RS', category: 'auto', shape: 'Sportwagen', year: 2023,
+        length: 4.57, width: 1.90, height: 1.32, wheelbase: 2.46, area: 2.09, cd: 0.39, cl: -1.25,
+        typicalSpeed: 200, maxSpeed: 296, typicalAlt: 0, engine: '4.0 Boxer I6 • 525 pk', paint: '#e2e8f0', source: 'Fabrieksopgave',
+        summary: 'Circuit-wapen met kenmerkende aflopende 911-daklijn, open spatbordlouvers en een ENORME zwanenhals-achtervleugel met DRS.',
+        features: ['Enorme zwanenhalsvleugel levert 860 kg DF bij 285 km/u', 'Grote centrale radiator i.p.v. kofferbak voorin', 'Louvers op voorschermen ontlasten wielkastdruk', 'Hogere Cd (0.39) door bewuste downforce-keuze'],
+        geo: {
+          wb: 1.66, wr: 0.30, wz: 0.86, rim: '#dc2626', glass: '#0f2030',
+          stations: [
+            S(-1.46,0.12,0.40,0.44,0.74,0.84,0.74), S(-1.14,0.11,0.58,0.62,0.86,0.92,0.82),
+            S(-0.56,0.11,0.66,0.70,0.86,0.92,0.80), S(-0.08,0.11,0.70,1.16,0.86,0.92,0.60),
+            S( 0.48,0.11,0.72,1.12,0.88,0.94,0.60), S( 1.06,0.12,0.74,0.80,0.88,0.94,0.64),
+            S( 1.44,0.15,0.70,0.74,0.82,0.86,0.62)
+          ],
+          parts: { wing: 'gt3rs', splitter: true, diffuser: true, sideIntakes: true, grille: 'wide' }
+        }
+      },
+      {
+        id: 'f1-modern', name: 'Moderne Formule 1-raceauto (Red Bull)', short: 'Formule 1', category: 'auto', shape: 'F1', year: 2025,
+        length: 5.50, width: 2.00, height: 0.95, wheelbase: 3.60, area: 1.50, cd: 0.92, cl: -3.10,
+        typicalSpeed: 280, maxSpeed: 360, typicalAlt: 0, engine: '1.6 V6 Turbo Hybride • ~1000 pk', paint: '#1e3a8a', source: 'Schatting',
+        summary: 'Pure aerodynamica op wielen: open wielen, smalle neuskegel, meerdelige voorvleugel, halo, diepe sidepods, sharkfin en DRS-achtervleugel.',
+        features: ['Open wielen veroorzaken ~40% van de totale weerstand', 'Venturi-vloer wekt enorme ground-effect zuiging op', 'Halo & sharkfin geleiden lucht naar achtervleugel', 'Zeer zwaar turbulent kielzog (dirty air)'],
+        geo: { isF1: true, rim: '#ef4444' }
+      },
+
+      // ===================== 23 VLIEGTUIGEN =====================
+      {
+        id: 'cessna-172', name: 'Cessna 172 Skyhawk', short: 'Cessna 172', category: 'vliegtuig', shape: 'Prop', year: 2020,
+        length: 8.28, span: 11.0, height: 2.72, area: 16.2, chord: 1.5, cd: 0.032, cl: 0.45,
+        typicalSpeed: 220, maxSpeed: 320, typicalAlt: 2000, stallAngle: 15, engine: 'Lycoming IO-360 • 180 pk', paint: '#e2e8f0', source: 'Gepubliceerd',
+        summary: 'Wereldwijd bekendste lesvliegtuig. Hoogdekker met vleugelstijlen (struts) en vast driepuntslandingsgestel.',
+        features: ['Vast landingsgestel & stijlen verhogen Cd (0.032)', 'Rechte vleugel overtrekt heel gemoedelijk bij ~15°', 'Hoogdekker biedt uitstekend zicht & stabiliteit', 'Lage snelheid houdt Reynoldsgetal bescheiden'],
+        geo: {
+          wingPos: 'high', wingSweep: 0.04, chordR: 0.48, chordT: 0.36, span: 2.8, dihedral: 0.05, winglet: 'none',
+          tail: 'conventional', struts: true, fixedGear: true,
+          props: [{ x: -1.42, y: 0.0, z: 0, blades: 2, r: 0.48 }],
+          fuse: [F(-1.38,-0.16,0.16,0.22), F(-0.92,-0.22,0.22,0.34), F(-0.42,-0.24,0.40,0.42), F(0.32,-0.24,0.36,0.38), F(1.12,-0.08,0.14,0.18), F(1.38,-0.02,0.08,0.08)]
+        }
+      },
+      {
+        id: 'piper-pa28', name: 'Piper PA-28 Cherokee', short: 'Piper PA-28', category: 'vliegtuig', shape: 'Prop', year: 2018,
+        length: 7.25, span: 10.7, height: 2.25, area: 15.8, chord: 1.5, cd: 0.030, cl: 0.44,
+        typicalSpeed: 230, maxSpeed: 310, typicalAlt: 2200, stallAngle: 14.5, engine: 'Lycoming O-360 • 180 pk', paint: '#f1f5f9', source: 'Schatting',
+        summary: 'Eenvoudige vrijdragende laagdekker zonder externe vleugelstutten, wat iets minder interferentieweerstand geeft dan een Cessna.',
+        features: ['Laagdekker zonder vleugelstutten verlaagt drag', 'Vast landingsgestel met gestroomlijnde wielkappen', 'Rechte herkenbare vleugelvorm', 'Compacte stabiele staartconfiguratie'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.04, chordR: 0.50, chordT: 0.36, span: 2.75, dihedral: 0.09, winglet: 'none',
+          tail: 'conventional', fixedGear: true,
+          props: [{ x: -1.36, y: 0.0, z: 0, blades: 2, r: 0.46 }],
+          fuse: [F(-1.32,-0.16,0.15,0.22), F(-0.88,-0.22,0.22,0.34), F(-0.36,-0.22,0.38,0.40), F(0.35,-0.20,0.30,0.34), F(1.08,-0.08,0.12,0.16), F(1.32,-0.02,0.08,0.08)]
+        }
+      },
+      {
+        id: 'extra-330sc', name: 'Extra 330SC', short: 'Extra 330SC', category: 'vliegtuig', shape: 'Prop', year: 2021,
+        length: 6.70, span: 7.5, height: 2.62, area: 9.8, chord: 1.3, cd: 0.029, cl: 0.25,
+        typicalSpeed: 330, maxSpeed: 420, typicalAlt: 1000, stallAngle: 16, engine: 'Lycoming AEIO-580 • 315 pk', paint: '#ef4444', source: 'Schatting',
+        summary: 'Puur kunstvliegvliegtuig: symmetrisch middendekker-profiel voor identieke vliegeigenschappen rechtop én op de kop.',
+        features: ['Symmetrisch vleugelprofiel voor rugvlucht', 'Grote 3-blads propeller & korte gedrongen romp', 'Enorme roervlakken voor extreme rolsnelheid', 'Staartwiel-configuratie bespaart gewicht'],
+        geo: {
+          wingPos: 'mid', wingSweep: 0.02, chordR: 0.56, chordT: 0.26, span: 2.3, dihedral: 0, winglet: 'none',
+          tail: 'conventional', fixedGear: true,
+          props: [{ x: -1.36, y: 0.0, z: 0, blades: 3, r: 0.50 }],
+          fuse: [F(-1.30,-0.18,0.18,0.22), F(-0.78,-0.22,0.24,0.30), F(-0.18,-0.22,0.36,0.30), F(0.55,-0.14,0.22,0.20), F(1.26,-0.04,0.08,0.08)]
+        }
+      },
+      {
+        id: 'spitfire-ix', name: 'Supermarine Spitfire Mk IX', short: 'Spitfire Mk IX', category: 'vliegtuig', shape: 'Prop', year: 1943,
+        length: 9.47, span: 11.2, height: 3.48, area: 22.5, chord: 2.0, cd: 0.021, cl: 0.35,
+        typicalSpeed: 540, maxSpeed: 660, typicalAlt: 6500, stallAngle: 15, engine: 'Rolls-Royce Merlin 66 V12', paint: '#5b6650', source: 'Gepubliceerd',
+        summary: 'Aerodynamisch meesterwerk uit WO II: de dunne elliptische vleugel minimaliseerde geïnduceerde weerstand bijna tot het theoretische minimum.',
+        features: ['Iconische elliptische vleugel (minimale tipwervels)', 'Lange slanke V12-neus met kinradiator', 'Intrekbaar landingsgestel voor hoge kruissnelheid', '4-blads propeller & compacte bubbelcanopy'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.06, chordR: 0.68, chordT: 0.14, span: 2.95, dihedral: 0.10, elliptical: true, winglet: 'none',
+          tail: 'conventional', retractable: true,
+          props: [{ x: -1.62, y: 0.0, z: 0, blades: 4, r: 0.54 }],
+          fuse: [F(-1.54,-0.16,0.16,0.18), F(-0.88,-0.24,0.24,0.28), F(-0.18,-0.26,0.38,0.30), F(0.65,-0.16,0.24,0.20), F(1.42,-0.06,0.10,0.08)]
+        }
+      },
+      {
+        id: 'bonanza-v35', name: 'Beechcraft Bonanza V35', short: 'Bonanza V35', category: 'vliegtuig', shape: 'Prop', year: 1978,
+        length: 8.05, span: 10.2, height: 2.31, area: 16.8, chord: 1.65, cd: 0.025, cl: 0.40,
+        typicalSpeed: 315, maxSpeed: 380, typicalAlt: 3000, stallAngle: 14.5, engine: 'Continental IO-520 • 285 pk', paint: '#fef3c7', source: 'Schatting',
+        summary: 'Legendarisch sportvliegtuig herkenbaar aan de unieke V-staart die een verticaal kielvlak en horizontaal stabilo combineert.',
+        features: ['Iconische V-staart verlaagt natte oppervlakte', 'Intrekbaar landingsgestel voor snelle kruisvlucht', 'Vrijdragende laagdekker met schone overgang', 'Efficiënte neuspropeller met grote spinner'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.05, chordR: 0.48, chordT: 0.28, span: 2.85, dihedral: 0.10, winglet: 'none',
+          tail: 'v-tail', retractable: true,
+          props: [{ x: -1.44, y: 0.0, z: 0, blades: 3, r: 0.46 }],
+          fuse: [F(-1.38,-0.18,0.18,0.22), F(-0.88,-0.22,0.24,0.32), F(-0.22,-0.22,0.38,0.36), F(0.56,-0.16,0.24,0.24), F(1.32,-0.04,0.08,0.08)]
+        }
+      },
+      {
+        id: 'asw-28', name: 'Schleicher ASW 28', short: 'ASW 28 Zwever', category: 'vliegtuig', shape: 'Zweefvliegtuig', year: 2010,
+        length: 6.58, span: 15.0, height: 1.30, area: 10.5, chord: 0.70, cd: 0.012, cl: 0.65,
+        typicalSpeed: 120, maxSpeed: 270, typicalAlt: 1500, stallAngle: 14, engine: 'Geen (puur zweefvliegtuig)', paint: '#f8fafc', source: 'Gepubliceerd',
+        summary: 'Aerodynamische puurheid: een extreem slanke vleugel (AR ≈ 21.4) en T-staart minimaliseren de geïnduceerde weerstand tot bijna nul.',
+        features: ['Glijgetal (L/D) rond 45:1 in rustige lucht', 'Ultraslanke laminaire vleugels met opstaande winglets', 'Hoge T-staart blijft uit vleugel-kielzog', 'Geen motor of propeller voor maximale stilte'],
+        geo: {
+          wingPos: 'mid', wingSweep: 0.03, chordR: 0.24, chordT: 0.12, span: 4.35, dihedral: 0.08, winglet: 'blended',
+          tail: 't-tail', retractable: true,
+          fuse: [F(-1.38,-0.09,0.09,0.10), F(-0.78,-0.12,0.18,0.18), F(-0.08,-0.12,0.18,0.18), F(0.75,-0.06,0.08,0.08), F(1.36,-0.02,0.05,0.04)]
+        }
+      },
+      {
+        id: 'atr-72', name: 'ATR 72-600', short: 'ATR 72-600', category: 'vliegtuig', shape: 'Turboprop', year: 2021,
+        length: 27.17, span: 27.05, height: 7.65, area: 61.0, chord: 2.25, cd: 0.030, cl: 0.55,
+        typicalSpeed: 510, maxSpeed: 610, typicalAlt: 6000, stallAngle: 15, engine: '2× PW127XT Turboprop', paint: '#e2e8f0', source: 'Gepubliceerd',
+        summary: 'Regionale hoogdekker-turboprop met twee grote 6-blads propellers en een slanke rechte vleugel (AR = 12) voor lage kosten.',
+        features: ['Hoge vleugelslankheid (AR = 12.0) voor efficiënte klim', 'Hoogdekker geeft veel speling voor grote propellers', 'Hoge T-staart blijft vrij van propwash', 'Geen golfweerstand door gematigd tempo'],
+        geo: {
+          wingPos: 'high', wingSweep: 0.06, chordR: 0.44, chordT: 0.22, span: 3.3, dihedral: 0.0, winglet: 'none',
+          tail: 't-tail', retractable: true,
+          props: [{ x: -0.58, y: 0.22, z: -0.68, blades: 6, r: 0.40 }, { x: -0.58, y: 0.22, z: 0.68, blades: 6, r: 0.40 }],
+          engines: [{ x: -0.22, y: 0.22, z: -0.68, r: 0.12, len: 0.62 }, { x: -0.22, y: 0.22, z: 0.68, r: 0.12, len: 0.62 }],
+          fuse: [F(-1.62,-0.16,0.12,0.16), F(-1.26,-0.28,0.28,0.32), F(0.86,-0.28,0.28,0.32), F(1.62,0.06,0.22,0.08)]
+        }
+      },
+      {
+        id: 'pilatus-pc12', name: 'Pilatus PC-12 NGX', short: 'Pilatus PC-12', category: 'vliegtuig', shape: 'Turboprop', year: 2023,
+        length: 14.40, span: 16.28, height: 4.26, area: 25.8, chord: 1.6, cd: 0.026, cl: 0.48,
+        typicalSpeed: 530, maxSpeed: 620, typicalAlt: 8500, stallAngle: 15, engine: 'PT6E-67XP Turboprop', paint: '#94a3b8', source: 'Schatting',
+        summary: 'Zeer efficiënte eenmotorige turboprop met lange spitse neus, opstaande winglets en een hoge T-staart.',
+        features: ['Slanke drukromp & grote eenmotorige propeller', 'Hoge T-staart houdt hoogteroer in schone lucht', 'Opstaande winglets drukken geïnduceerde weerstand', 'Ideaal voor korte banen en middelhoge vlucht'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.06, chordR: 0.40, chordT: 0.22, span: 3.1, dihedral: 0.09, winglet: 'blended',
+          tail: 't-tail', retractable: true,
+          props: [{ x: -1.62, y: 0.0, z: 0, blades: 5, r: 0.44 }],
+          fuse: [F(-1.56,-0.14,0.14,0.14), F(-1.02,-0.24,0.24,0.28), F(0.58,-0.24,0.28,0.28), F(1.48,0.02,0.16,0.08)]
+        }
+      },
+      {
+        id: 'gulfstream-g650', name: 'Gulfstream G650ER', short: 'Gulfstream G650', category: 'vliegtuig', shape: 'Airliner', year: 2022,
+        length: 30.41, span: 30.36, height: 7.72, area: 119.2, chord: 3.9, cd: 0.021, cl: 0.44,
+        typicalSpeed: 955, maxSpeed: 1120, typicalAlt: 13500, stallAngle: 14, engine: '2× Rolls-Royce BR725', paint: '#f1f5f9', source: 'Gepubliceerd',
+        summary: 'Ultrasnelle zakenjet die hoog boven het verkeer (13.5 km) cruist rond Mach 0.90 dankzij een gladde, schone vleugel.',
+        features: ['Motoren aan de achterromp laten vleugel schoon', 'Hoge T-staart voorkomt interferentie met jet-wake', 'Zeer lage Cd (0.021) door strakke rompdoorsnede', 'Kruishoogte 13.5 km verlaagt luchtdichtheid ρ sterk'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.72, chordR: 0.56, chordT: 0.16, span: 2.9, dihedral: 0.07, winglet: 'blended',
+          tail: 't-tail', retractable: true,
+          engines: [{ x: 0.88, y: 0.12, z: -0.44, r: 0.15, len: 0.68 }, { x: 0.88, y: 0.12, z: 0.44, r: 0.15, len: 0.68 }],
+          fuse: [F(-1.72,-0.12,0.10,0.12), F(-1.32,-0.24,0.26,0.26), F(0.95,-0.24,0.26,0.26), F(1.72,0.06,0.20,0.07)]
+        }
+      },
+      {
+        id: 'embraer-e195-e2', name: 'Embraer E195-E2', short: 'Embraer E195-E2', category: 'vliegtuig', shape: 'Airliner', year: 2022,
+        length: 41.50, span: 35.10, height: 10.90, area: 103.0, chord: 3.1, cd: 0.026, cl: 0.50,
+        typicalSpeed: 820, maxSpeed: 940, typicalAlt: 10500, stallAngle: 14.5, engine: '2× PW1900G Turbofan', paint: '#dbeafe', source: 'Schatting',
+        summary: 'Moderne regionale twinjet met een opvallend slanke vleugel (AR = 12) en achterwaarts gebogen raked wingtips.',
+        features: ['Slanke vleugel (AR = 12.0) voor een passagiersjet', 'Raked wingtips i.p.v. verticale winglets', 'Grote high-bypass motoren onder de vleugel', 'Compacte 2+2 cabine geeft lage frontale weerstand'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.62, chordR: 0.54, chordT: 0.14, span: 3.15, dihedral: 0.09, winglet: 'raked',
+          tail: 'conventional', retractable: true,
+          engines: [{ x: -0.22, y: -0.28, z: -0.58, r: 0.17, len: 0.56 }, { x: -0.22, y: -0.28, z: 0.58, r: 0.17, len: 0.56 }],
+          fuse: [F(-1.74,-0.14,0.12,0.14), F(-1.32,-0.28,0.28,0.30), F(1.06,-0.28,0.28,0.30), F(1.74,0.08,0.22,0.08)]
+        }
+      },
+      {
+        id: 'b737-max8', name: 'Boeing 737 MAX 8', short: 'Boeing 737 MAX', category: 'vliegtuig', shape: 'Airliner', year: 2022,
+        length: 39.52, span: 35.92, height: 12.30, area: 124.6, chord: 3.5, cd: 0.025, cl: 0.51,
+        typicalSpeed: 840, maxSpeed: 980, typicalAlt: 10700, stallAngle: 14.5, engine: '2× CFM LEAP-1B', paint: '#e2e8f0', source: 'Gepubliceerd',
+        summary: 'Herkenbaar aan de spitse neus, gekartelde chevron-motorgondels en dubbele split-AT-winglets (omhoog én omlaag).',
+        features: ['Dubbele split-AT-winglets dempen tipwervels', 'Chevron-tandjes op motorgondels verlagen geluid', 'Transsoon superkritisch vleugelprofiel (M 0.79)', 'Hoog glijgetal (L/D ≈ 20) in kruisvlucht'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.66, chordR: 0.58, chordT: 0.18, span: 3.15, dihedral: 0.10, winglet: 'split-at',
+          tail: 'conventional', retractable: true,
+          engines: [{ x: -0.26, y: -0.28, z: -0.62, r: 0.18, len: 0.58, chevron: true }, { x: -0.26, y: -0.28, z: 0.62, r: 0.18, len: 0.58, chevron: true }],
+          fuse: [F(-1.72,-0.16,0.12,0.16), F(-1.32,-0.32,0.32,0.34), F(1.06,-0.32,0.32,0.34), F(1.72,0.08,0.24,0.08)]
+        }
+      },
+      {
+        id: 'a320neo', name: 'Airbus A320neo', short: 'Airbus A320neo', category: 'vliegtuig', shape: 'Airliner', year: 2022,
+        length: 37.57, span: 35.80, height: 11.76, area: 122.6, chord: 3.6, cd: 0.025, cl: 0.50,
+        typicalSpeed: 830, maxSpeed: 980, typicalAlt: 10700, stallAngle: 14.5, engine: '2× PW1100G / LEAP-1A', paint: '#f8fafc', source: 'Gepubliceerd',
+        summary: 'Narrowbody-referentie met rondere Airbus-neus, grote ondervleugel-turbofans en kenmerkende opstaande sharklet-winglets.',
+        features: ['Sharklets verminderen geïnduceerde weerstand (~4%)', 'Rondere neuskegel voor efficiënte romp-overgang', 'Pijlvleugel stelt schokgolven uit tot Mach 0.78', 'Hoge L/D-verhouding bij 10.7 km vlieghoogte'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.64, chordR: 0.58, chordT: 0.18, span: 3.15, dihedral: 0.10, winglet: 'sharklet',
+          tail: 'conventional', retractable: true,
+          engines: [{ x: -0.24, y: -0.30, z: -0.62, r: 0.19, len: 0.60 }, { x: -0.24, y: -0.30, z: 0.62, r: 0.19, len: 0.60 }],
+          fuse: [F(-1.68,-0.18,0.16,0.20), F(-1.32,-0.32,0.32,0.34), F(1.06,-0.32,0.32,0.34), F(1.68,0.08,0.24,0.08)]
+        }
+      },
+      {
+        id: 'b787-9', name: 'Boeing 787-9 Dreamliner', short: 'Boeing 787-9', category: 'vliegtuig', shape: 'Airliner', year: 2022,
+        length: 62.81, span: 60.12, height: 17.02, area: 377.0, chord: 6.2, cd: 0.023, cl: 0.51,
+        typicalSpeed: 900, maxSpeed: 1040, typicalAlt: 11500, stallAngle: 14, engine: '2× GEnx-1B / Trent 1000', paint: '#e0f2fe', source: 'Gepubliceerd',
+        summary: 'Composiet widebody met spitse neus, sterk doorbuigende vleugels en naar achteren lopende raked wingtips voor Mach 0.85.',
+        features: ['Gladde koolstofromp met minimaal aantal naden', 'Sterk doorbuigende vleugels met raked wingtips', 'Gekartelde chevron-motorgondels dempen geluid', 'Uitstekend glijgetal (L/D ≈ 22) op 11.5 km hoogte'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.82, chordR: 0.68, chordT: 0.16, span: 3.45, dihedral: 0.16, winglet: 'raked',
+          tail: 'conventional', retractable: true,
+          engines: [{ x: -0.24, y: -0.30, z: -0.68, r: 0.20, len: 0.64, chevron: true }, { x: -0.24, y: -0.30, z: 0.68, r: 0.20, len: 0.64, chevron: true }],
+          fuse: [F(-1.82,-0.16,0.12,0.16), F(-1.38,-0.34,0.34,0.38), F(1.12,-0.34,0.34,0.38), F(1.82,0.08,0.24,0.08)]
+        }
+      },
+      {
+        id: 'a350-900', name: 'Airbus A350-900', short: 'Airbus A350-900', category: 'vliegtuig', shape: 'Airliner', year: 2023,
+        length: 66.80, span: 64.75, height: 17.05, area: 442.0, chord: 6.8, cd: 0.022, cl: 0.52,
+        typicalSpeed: 900, maxSpeed: 1040, typicalAlt: 11500, stallAngle: 14, engine: '2× Rolls-Royce Trent XWB', paint: '#f8fafc', source: 'Gepubliceerd',
+        summary: 'Modernste Airbus widebody: herkenbaar aan de zwarte "raccoon"-raamomranding en gracieuze omhooggekrulde gebogen winglets.',
+        features: ['Zeer laag Cd (0.022) voor een grote widebody', 'Gracieuze gekromde winglets minimaliseren drag', 'Adaptieve flaps stemmen vleugelprofiel live bij', 'Zwarte cockpitmasker-omranding voor makkelijke herkenning'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.80, chordR: 0.70, chordT: 0.16, span: 3.55, dihedral: 0.14, winglet: 'blended',
+          tail: 'conventional', retractable: true,
+          engines: [{ x: -0.26, y: -0.32, z: -0.70, r: 0.21, len: 0.66 }, { x: -0.26, y: -0.32, z: 0.70, r: 0.21, len: 0.66 }],
+          fuse: [F(-1.86,-0.16,0.12,0.18), F(-1.42,-0.34,0.34,0.38), F(1.14,-0.34,0.34,0.38), F(1.86,0.08,0.24,0.08)]
+        }
+      },
+      {
+        id: 'b747-8', name: 'Boeing 747-8 Intercontinental', short: 'Boeing 747-8', category: 'vliegtuig', shape: 'Airliner', year: 2016,
+        length: 76.25, span: 68.40, height: 19.35, area: 554.0, chord: 8.1, cd: 0.026, cl: 0.53,
+        typicalSpeed: 910, maxSpeed: 1060, typicalAlt: 11000, stallAngle: 14, engine: '4× GEnx-2B67', paint: '#f1f5f9', source: 'Gepubliceerd',
+        summary: 'Iconische Queen of the Skies met de karakteristieke bult van het bovendek vooraan, 4 motoren en brede raked wingtips.',
+        features: ['Bovendek-bult werkt als aerodynamische area-rule', 'Grote pijlstelling (37.5°) voor kruissnelheid M 0.855', '4 grote motorgondels onder de 68 m vleugel', 'Sterke tipwervels door enorme totale massa'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.96, chordR: 0.78, chordT: 0.18, span: 3.55, dihedral: 0.14, winglet: 'raked',
+          tail: 'conventional', retractable: true,
+          engines: [
+            { x: -0.18, y: -0.32, z: -0.62, r: 0.16, len: 0.52 }, { x: 0.12, y: -0.28, z: -1.16, r: 0.15, len: 0.48 },
+            { x: -0.18, y: -0.32, z:  0.62, r: 0.16, len: 0.52 }, { x: 0.12, y: -0.28, z:  1.16, r: 0.15, len: 0.48 }
+          ],
+          // Met de echte 747-bult aan de voorkant
+          fuse: [F(-1.90,-0.18,0.16,0.20), F(-1.52,-0.36,0.52,0.40), F(-0.42,-0.38,0.54,0.42), F(0.18,-0.38,0.38,0.40), F(1.18,-0.34,0.34,0.36), F(1.90,0.08,0.26,0.09)]
+        }
+      },
+      {
+        id: 'a380-800', name: 'Airbus A380-800', short: 'Airbus A380', category: 'vliegtuig', shape: 'Airliner', year: 2018,
+        length: 72.72, span: 79.75, height: 24.09, area: 845.0, chord: 10.6, cd: 0.027, cl: 0.54,
+        typicalSpeed: 900, maxSpeed: 1040, typicalAlt: 11000, stallAngle: 14, engine: '4× Trent 900 / GP7200', paint: '#e2e8f0', source: 'Gepubliceerd',
+        summary: 'Het grootste passagiersvliegtuig ooit gebouwd: volledige dubbeldeks hoge romp over de gehele lengte, 4 motoren en wingtip fences.',
+        features: ['Gigantisch vleugeloppervlak (S = 845 m²)', 'Dubbeldeks romp geeft veel natte wrijvingsoppervlakte', 'Wingtip fences boven én onder aan elke vleugeltip', 'Enorme wake turbulence door hoog gewicht'],
+        geo: {
+          wingPos: 'low', wingSweep: 0.88, chordR: 0.86, chordT: 0.22, span: 3.70, dihedral: 0.14, winglet: 'wingtip-fence',
+          tail: 'conventional', retractable: true,
+          engines: [
+            { x: -0.18, y: -0.34, z: -0.66, r: 0.18, len: 0.56 }, { x: 0.18, y: -0.28, z: -1.24, r: 0.17, len: 0.52 },
+            { x: -0.18, y: -0.34, z:  0.66, r: 0.18, len: 0.56 }, { x: 0.18, y: -0.28, z:  1.24, r: 0.17, len: 0.52 }
+          ],
+          fuse: [F(-1.86,-0.22,0.26,0.26), F(-1.42,-0.44,0.56,0.46), F(1.10,-0.44,0.56,0.46), F(1.86,0.10,0.34,0.10)]
+        }
+      },
+      {
+        id: 'boeing-c17', name: 'Boeing C-17 Globemaster III', short: 'C-17 Vracht', category: 'vliegtuig', shape: 'Vracht', year: 2015,
+        length: 53.04, span: 51.75, height: 16.79, area: 353.0, chord: 7.2, cd: 0.031, cl: 0.55,
+        typicalSpeed: 830, maxSpeed: 950, typicalAlt: 8500, stallAngle: 15, engine: '4× Pratt & Whitney F117', paint: '#64748b', source: 'Schatting',
+        summary: 'Zwaar militair transportvliegtuig: hoge vleugel, 4 motoren, gigantische T-staart, wielkast-sponsons en oplopende laadklep.',
+        features: ['Oplopende achterklep (upsweep) verhoogt drukweerstand', 'Grote winglets compenseren zware vrachtbelasting', 'Hoge T-staart blijft vrij van verstoorde vleugelstroom', 'Uitgebouwde wielkast-sponsons aan weerszijden buik'],
+        geo: {
+          wingPos: 'high', wingSweep: 0.72, chordR: 0.68, chordT: 0.22, span: 3.35, dihedral: -0.06, winglet: 'blended',
+          tail: 't-tail', retractable: true, sponsons: true,
+          engines: [
+            { x: -0.26, y: 0.22, z: -0.62, r: 0.16, len: 0.50 }, { x: 0.02, y: 0.16, z: -1.12, r: 0.15, len: 0.48 },
+            { x: -0.26, y: 0.22, z:  0.62, r: 0.16, len: 0.50 }, { x: 0.02, y: 0.16, z:  1.12, r: 0.15, len: 0.48 }
+          ],
+          fuse: [F(-1.74,-0.20,0.18,0.24), F(-1.32,-0.38,0.40,0.44), F(0.92,-0.38,0.40,0.44), F(1.74,0.14,0.34,0.14)]
+        }
+      },
+      {
+        id: 'concorde', name: 'Concorde', short: 'Concorde', category: 'vliegtuig', shape: 'Supersonisch', year: 1976,
+        length: 61.66, span: 25.60, height: 12.20, area: 358.2, chord: 14.0, cd: 0.018, cl: 0.12,
+        typicalSpeed: 2150, maxSpeed: 2350, typicalAlt: 16500, stallAngle: 18, engine: '4× Rolls-Royce Olympus 593', paint: '#f8fafc', source: 'Gepubliceerd',
+        summary: 'Supersonisch icoon (Mach 2.04) met extreem slanke romp, naaldneus, S-vormige ogief-deltavleugel en 4 paarsgewijze motoren.',
+        features: ['Ogief-deltavleugel blijft binnen de Mach-kegel', 'Extreem lage slankheid (AR = 1.8) beperkt golfweerstand', 'Geen horizontale staart nodig (staartloze delta)', 'Kruishoogte 16.5 km houdt wrijving en warmte laag'],
+        geo: {
+          wingPos: 'low', wingSweep: 1.55, chordR: 1.85, chordT: 0.22, span: 2.15, dihedral: 0, winglet: 'none',
+          tail: 'delta-tailless', retractable: true,
+          engines: [{ x: 0.55, y: -0.18, z: -0.52, r: 0.14, len: 0.88, box: true }, { x: 0.55, y: -0.18, z: 0.52, r: 0.14, len: 0.88, box: true }],
+          fuse: [F(-2.10,-0.04,0.02,0.04), F(-1.60,-0.16,0.16,0.14), F(1.40,-0.16,0.16,0.14), F(2.02,-0.02,0.06,0.04)]
+        }
+      },
+      {
+        id: 'eurofighter', name: 'Eurofighter Typhoon', short: 'Typhoon', category: 'vliegtuig', shape: 'Jager', year: 2020,
+        length: 15.96, span: 10.95, height: 5.28, area: 51.2, chord: 4.7, cd: 0.021, cl: 0.22,
+        typicalSpeed: 1100, maxSpeed: 2400, typicalAlt: 10500, stallAngle: 20, engine: '2× Eurojet EJ200', paint: '#94a3b8', source: 'Schatting',
+        summary: 'Zeer wendbare deltavleugel-straaljager met dichtbij geplaatste bewegende voorvleugels (canards) en dubbele naverbranders.',
+        features: ['Canards sturen wervels over hoofdvleugel bij hoge α', 'Pure deltavleugel maakt supercruise > Mach 1 mogelijk', 'Rechthoekige kinluchtinlaat & enkel groot kielvlak', 'Aerodynamisch instabiel ontwerp met fly-by-wire'],
+        geo: {
+          wingPos: 'low', wingSweep: 1.02, chordR: 1.25, chordT: 0.24, span: 2.20, dihedral: 0, canards: true, winglet: 'none',
+          tail: 'delta-tailless', retractable: true,
+          fuse: [F(-1.72,-0.08,0.08,0.08), F(-1.12,-0.18,0.22,0.24), F(0.95,-0.18,0.20,0.26), F(1.48,-0.12,0.14,0.20)]
+        }
+      },
+      {
+        id: 'f16-falcon', name: 'Lockheed Martin F-16C Fighting Falcon', short: 'F-16C Viper', category: 'vliegtuig', shape: 'Jager', year: 2018,
+        length: 15.06, span: 9.96, height: 4.88, area: 27.9, chord: 3.4, cd: 0.022, cl: 0.25,
+        typicalSpeed: 980, maxSpeed: 2150, typicalAlt: 9000, stallAngle: 19, engine: 'F110-GE-129 Turbofan', paint: '#64748b', source: 'Gepubliceerd',
+        summary: 'Lichte luchtoverwichtsjager met grote bolle bubbel-canopy, ovale kin-inlaat, LERX-vleugelwortels en tipraketrails.',
+        features: ['LERX-voorranden wekken vortexlift op bij hoge α', 'Vleugeltiprails dempen vleugeltipwervels licht', 'Blended wing-body verlaagt interferentieweerstand', 'Grote 360° bubbel-canopy voor vrij uitzicht'],
+        geo: {
+          wingPos: 'mid', wingSweep: 0.68, chordR: 0.96, chordT: 0.20, span: 2.10, dihedral: 0, winglet: 'rail',
+          tail: 'conventional', retractable: true,
+          fuse: [F(-1.68,-0.06,0.06,0.06), F(-1.02,-0.22,0.24,0.22), F(0.88,-0.16,0.18,0.20), F(1.45,-0.10,0.12,0.14)]
+        }
+      },
+      {
+        id: 'f22-raptor', name: 'Lockheed Martin F-22 Raptor', short: 'F-22 Raptor', category: 'vliegtuig', shape: 'Stealth', year: 2015,
+        length: 18.92, span: 13.56, height: 5.08, area: 78.0, chord: 5.8, cd: 0.019, cl: 0.24,
+        typicalSpeed: 1250, maxSpeed: 2410, typicalAlt: 12000, stallAngle: 21, engine: '2× Pratt & Whitney F119', paint: '#475569', source: 'Schatting',
+        summary: '5e generatie stealth-jager met scherp gehoekte chines, diamant-trapezium vleugels, goudgetinte canopy en naar buiten gekantelde staartvlakken.',
+        features: ['Diamantvleugel is geoptimaliseerd voor Mach 1.8 supercruise', 'Naar buiten gekantelde staartvlakken verminderen radar-echo', 'Scherpe romp-chines produceren krachtige vortexlift', '2D thrust-vectoring uitlaten geïntegreerd in romp'],
+        geo: {
+          wingPos: 'mid', wingSweep: 0.92, chordR: 1.32, chordT: 0.28, span: 2.45, dihedral: 0, winglet: 'none',
+          tail: 'twin-canted-out', retractable: true, goldCanopy: true,
+          fuse: [F(-1.82,-0.04,0.04,0.08), F(-1.05,-0.14,0.18,0.34), F(0.88,-0.14,0.16,0.38), F(1.52,-0.08,0.10,0.28)]
+        }
+      },
+      {
+        id: 'b2-spirit', name: 'Northrop B-2 Spirit', short: 'B-2 Spirit', category: 'vliegtuig', shape: 'Stealth', year: 2000,
+        length: 21.03, span: 52.40, height: 5.18, area: 478.0, chord: 9.1, cd: 0.015, cl: 0.32,
+        typicalSpeed: 900, maxSpeed: 1010, typicalAlt: 12500, stallAngle: 14, engine: '4× GE F118-GE-100', paint: '#1f2937', source: 'Schatting',
+        summary: 'Iconische "vliegende vleugel" zonder romp of staart. De zaagtand-achterrand minimaliseert zowel radarreflectie als wrijvingsoppervlak.',
+        features: ['Geen kielvlak of stabilo: extreem laag nat oppervlak', 'Verborgen bovenliggende luchtinlaten & uitlaten', 'Volledige liftverdeling over de hele 52 m spanwijdte', 'Fly-by-wire remroeren (split drag rudders) voor koers'],
+        geo: {
+          isB2: true, retractable: true, winglet: 'none', tail: 'flying-wing'
+        }
+      },
+      {
+        id: 'sr71-blackbird', name: 'Lockheed SR-71 Blackbird', short: 'SR-71 Blackbird', category: 'vliegtuig', shape: 'Supersonisch', year: 1966,
+        length: 32.74, span: 16.94, height: 5.64, area: 170.0, chord: 11.0, cd: 0.016, cl: 0.10,
+        typicalSpeed: 2650, maxSpeed: 3540, typicalAlt: 18000, stallAngle: 17, engine: '2× Pratt & Whitney J58', paint: '#111827', source: 'Schatting',
+        summary: 'Snelste operationele jet ooit (Mach 3.32): zwarte titaanromp, twee enorme motorgondels met spitse shock-cones en naar binnen gekantelde kielvlakken.',
+        features: ['Spitse shock-cones vertragen supersonische luchtstroom', 'Scherpe chines over gehele neus wekken extra romplift op', 'Geoptimaliseerd voor zeer ijle stratosfeer (18+ km)', 'Naar binnen gekantelde dubbele kielvlakken'],
+        geo: {
+          wingPos: 'mid', wingSweep: 1.48, chordR: 1.65, chordT: 0.24, span: 2.25, dihedral: 0, winglet: 'none',
+          tail: 'twin-canted-in', retractable: true,
+          engines: [{ x: 0.12, y: 0.02, z: -0.78, r: 0.20, len: 1.65, cone: true }, { x: 0.12, y: 0.02, z: 0.78, r: 0.20, len: 1.65, cone: true }],
+          fuse: [F(-2.15,-0.04,0.04,0.05), F(-1.45,-0.12,0.14,0.22), F(1.18,-0.12,0.14,0.24), F(1.88,-0.05,0.06,0.12)]
+        }
+      }
+    ];
+
+    /* =========================================================================
+       4. APPLICATIE STATE & LOCALSTORAGE
+       ========================================================================= */
+    function loadCustom() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveCustom(list) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    let customVehicles = loadCustom();
+    const getAll = () => [...customVehicles, ...BASE_VEHICLES];
+
+    const state = {
+      catFilter: 'all',
+      shapeFilter: 'all',
+      search: '',
+      activeId: 'porsche-gt3rs',
+      compareId: 'b787-9',
+      speedKmh: 200,
+      altM: 0,
+      aoaDeg: 2.0,
+      flowDensity: 2,
+      renderMode: 'paint', // 'paint' | 'clay' | 'wire'
+      flowMode: 'pressure', // 'pressure' | 'smoke'
+      showVortices: true,
+      showVectors: true,
+      gearDown: true,
+      playing: true,
+      autoRotate: true,
+      az: 0.56,
+      el: 0.28,
+      zoom: 1.0
+    };
+
+    const getActive = () => getAll().find(v => v.id === state.activeId) || BASE_VEHICLES[0];
+
+    /* =========================================================================
+       5. NATUURKUNDE-ENGINE (ISA STANDAARDATMOSFEER + SUTHERLAND)
+       ========================================================================= */
+    function computeISA(hM) {
+      const h = Math.max(0, Math.min(20000, hM));
+      const g0 = 9.80665, R = 287.058, T0 = 288.15, p0 = 101325, L = -0.0065;
+      let T, p;
+      if (h <= 11000) {
+        T = T0 + L * h;
+        p = p0 * Math.pow(T / T0, -g0 / (L * R));
+      } else {
+        const T11 = T0 + L * 11000;
+        const p11 = p0 * Math.pow(T11 / T0, -g0 / (L * R));
+        T = T11;
+        p = p11 * Math.exp((-g0 * (h - 11000)) / (R * T11));
+      }
+      const rho = p / (R * T);
+      const mu = 1.716e-5 * Math.pow(T / 273.15, 1.5) * ((273.15 + 110.4) / (T + 110.4));
+      const a = Math.sqrt(1.4 * R * T);
+      return { T, p, rho, mu, a };
+    }
+
+    function computeAero(vObj, speedKmh, altM, aoaDeg) {
+      const isa = computeISA(altM);
+      const v = speedKmh / 3.6;
+      const q = 0.5 * isa.rho * v * v;
+      const refL = vObj.category === 'auto' ? vObj.length : (vObj.chord || 3.5);
+      const ar = vObj.span ? (vObj.span * vObj.span) / vObj.area : 0;
+      const stallA = vObj.stallAngle || 15;
+      let cdEff = vObj.cd, clEff = vObj.cl, isStall = false;
+
+      if (vObj.category === 'vliegtuig') {
+        const dA = aoaDeg - 2;
+        if (aoaDeg <= stallA) {
+          clEff = vObj.cl + dA * 0.082;
+          const clDiff = clEff * clEff - vObj.cl * vObj.cl;
+          cdEff = Math.max(0.008, vObj.cd + Math.max(0, clDiff) / (Math.PI * Math.max(ar, 1.5) * 0.85));
+        } else {
+          isStall = true;
+          const over = aoaDeg - stallA;
+          const peakCl = vObj.cl + (stallA - 2) * 0.082;
+          clEff = Math.max(0.14, peakCl * Math.exp(-over * 0.24));
+          cdEff = vObj.cd + 0.09 + over * 0.05;
+        }
+        // Extra parasitaire weerstand als landingsgestel uitstaat bij intrekbaar toestel
+        if (vObj.geo && vObj.geo.retractable && state.gearDown) cdEff += 0.008;
+      }
+
+      const fd = q * cdEff * vObj.area;
+      const fl = q * clEff * vObj.area;
+      const pd = fd * v;
+      const re = (isa.rho * v * refL) / isa.mu;
+      const mach = v / isa.a;
+      const ld = cdEff > 0 ? Math.abs(clEff) / cdEff : 0;
+      return { isa, v, q, cdEff, clEff, fd, fl, pd, re, mach, ld, ar, isStall, refL, stallA };
+    }
+
+    /* =========================================================================
+       6. PROCEDURELE 3D-MESH BUILDER (STATION-BY-STATION LOFTING)
+       Geometrie-assen: X = lengte (-X neus, +X achter), Y = hoogte, Z = breedte
+       ========================================================================= */
+    function addBox(faces, cx, cy, cz, sx, sy, sz, rgb, alpha = 1, mat = 'body') {
+      const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+      const v = [
+        [cx-hx, cy-hy, cz-hz], [cx+hx, cy-hy, cz-hz], [cx+hx, cy+hy, cz-hz], [cx-hx, cy+hy, cz-hz],
+        [cx-hx, cy-hy, cz+hz], [cx+hx, cy-hy, cz+hz], [cx+hx, cy+hy, cz+hz], [cx-hx, cy+hy, cz+hz]
+      ];
+      [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]].forEach(q => {
+        faces.push({ pts: q.map(i => v[i]), color: rgb, alpha, mat });
+      });
+    }
+
+    function addWheel(faces, cx, cy, cz, r, w, rimHex, spinAngle) {
+      const hz = w / 2, segs = 12;
+      const tireRgb = [18, 22, 28];
+      const rimRgb = hexToRgb(rimHex || '#cbd5e1');
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2 + spinAngle;
+        const a1 = ((i + 1) / segs) * Math.PI * 2 + spinAngle;
+        const x0 = cx + Math.cos(a0) * r, y0 = cy + Math.sin(a0) * r;
+        const x1 = cx + Math.cos(a1) * r, y1 = cy + Math.sin(a1) * r;
+        faces.push({ pts: [[x0,y0,cz-hz],[x1,y1,cz-hz],[x1,y1,cz+hz],[x0,y0,cz+hz]], color: tireRgb, alpha: 1, mat: 'tire' });
+      }
+      // Buiten- en binnenvlak + velg
+      const sideSign = cz >= 0 ? 1 : -1;
+      const capOuter = [], rimOuter = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2 + spinAngle;
+        capOuter.push([cx + Math.cos(a)*r, cy + Math.sin(a)*r, cz + sideSign*hz]);
+        rimOuter.push([cx + Math.cos(a)*r*0.64, cy + Math.sin(a)*r*0.64, cz + sideSign*(hz + 0.008)]);
+      }
+      faces.push({ pts: capOuter, color: tireRgb, alpha: 1, mat: 'tire' });
+      faces.push({ pts: rimOuter, color: rimRgb, alpha: 1, mat: 'metal' });
+    }
+
+    function buildLoftedCar(faces, vObj, paintRgb, spinAngle) {
+      const g = vObj.geo;
+      const st = g.stations;
+      const glassRgb = hexToRgb(g.glass || '#132436');
+      const trimRgb = [22, 28, 38];
+
+      // 1. Station-by-station carrosserie lofting
+      for (let i = 0; i < st.length - 1; i++) {
+        const a = st[i], b = st[i + 1];
+        const isGlassSpan = (a.yRoof - a.yBelt > 0.14) && (b.yRoof - b.yBelt > 0.14);
+        const isWindshield = (a.yRoof - a.yBelt <= 0.14) && (b.yRoof - b.yBelt > 0.16);
+        const isRearGlass = (a.yRoof - a.yBelt > 0.16) && (b.yRoof - b.yBelt <= 0.14);
+
+        // Vloer
+        faces.push({ pts: [[a.x,a.yFloor,-a.wFloor],[b.x,b.yFloor,-b.wFloor],[b.x,b.yFloor,b.wFloor],[a.x,a.yFloor,a.wFloor]], color: trimRgb, alpha: 1, mat: 'trim' });
+        // Onderste flanken (L & R)
+        faces.push({ pts: [[a.x,a.yFloor, a.wFloor],[b.x,b.yFloor, b.wFloor],[b.x,b.yBelt, b.wBelt],[a.x,a.yBelt, a.wBelt]], color: paintRgb, alpha: 1, mat: 'paint' });
+        faces.push({ pts: [[b.x,b.yFloor,-b.wFloor],[a.x,a.yFloor,-a.wFloor],[a.x,a.yBelt,-a.wBelt],[b.x,b.yBelt,-b.wBelt]], color: paintRgb, alpha: 1, mat: 'paint' });
+        // Bovenste flanken / zijramen
+        const sideCol = isGlassSpan ? glassRgb : paintRgb;
+        const sideMat = isGlassSpan ? 'glass' : 'paint';
+        faces.push({ pts: [[a.x,a.yBelt, a.wBelt],[b.x,b.yBelt, b.wBelt],[b.x,b.yRoof, b.wRoof],[a.x,a.yRoof, a.wRoof]], color: sideCol, alpha: isGlassSpan ? 0.88 : 1, mat: sideMat });
+        faces.push({ pts: [[b.x,b.yBelt,-b.wBelt],[a.x,a.yBelt,-a.wBelt],[a.x,a.yRoof,-a.wRoof],[b.x,b.yRoof,-b.wRoof]], color: sideCol, alpha: isGlassSpan ? 0.88 : 1, mat: sideMat });
+        // Bovenzijde: motorkap, voorruit, dak, achterruit of kofferbak
+        const topCol = (isWindshield || isRearGlass) ? glassRgb : paintRgb;
+        const topMat = (isWindshield || isRearGlass) ? 'glass' : 'paint';
+        faces.push({ pts: [[a.x,a.yRoof,-a.wRoof],[a.x,a.yRoof,a.wRoof],[b.x,b.yRoof,b.wRoof],[b.x,b.yRoof,-b.wRoof]], color: topCol, alpha: topMat === 'glass' ? 0.88 : 1, mat: topMat });
+      }
+      // Voor- en achterkap
+      const f0 = st[0], fN = st[st.length - 1];
+      faces.push({ pts: [[f0.x,f0.yFloor,-f0.wFloor],[f0.x,f0.yFloor,f0.wFloor],[f0.x,f0.yRoof,f0.wRoof],[f0.x,f0.yRoof,-f0.wRoof]], color: paintRgb, alpha: 1, mat: 'paint' });
+      faces.push({ pts: [[fN.x,fN.yFloor, fN.wFloor],[fN.x,fN.yFloor,-fN.wFloor],[fN.x,fN.yRoof,-fN.wRoof],[fN.x,fN.yRoof, fN.wRoof]], color: paintRgb, alpha: 1, mat: 'paint' });
+
+      // Koplampen & achterlichten
+      addBox(faces, f0.x - 0.015, (f0.yFloor + f0.yBelt)*0.55,  f0.wBelt*0.72, 0.04, 0.09, 0.24, [224,242,254], 1, 'light');
+      addBox(faces, f0.x - 0.015, (f0.yFloor + f0.yBelt)*0.55, -f0.wBelt*0.72, 0.04, 0.09, 0.24, [224,242,254], 1, 'light');
+      const p = g.parts || {};
+      if (p.lightbarRear) {
+        addBox(faces, fN.x + 0.015, (fN.yFloor + fN.yBelt)*0.78, 0, 0.04, 0.06, fN.wBelt*1.65, [239,68,68], 1, 'light');
+      } else {
+        addBox(faces, fN.x + 0.015, (fN.yFloor + fN.yBelt)*0.78,  fN.wBelt*0.70, 0.04, 0.09, 0.24, [220,38,38], 1, 'light');
+        addBox(faces, fN.x + 0.015, (fN.yFloor + fN.yBelt)*0.78, -fN.wBelt*0.70, 0.04, 0.09, 0.24, [220,38,38], 1, 'light');
+      }
+
+      // Grille-variant
+      if (p.grille === 'kidney') {
+        addBox(faces, f0.x - 0.02, f0.yFloor + 0.22, -0.14, 0.04, 0.34, 0.20, [15,23,42], 1, 'trim');
+        addBox(faces, f0.x - 0.02, f0.yFloor + 0.22,  0.14, 0.04, 0.34, 0.20, [15,23,42], 1, 'trim');
+      } else if (p.grille === 'horseshoe') {
+        addBox(faces, f0.x - 0.02, f0.yFloor + 0.16, 0, 0.04, 0.24, 0.38, [15,23,42], 1, 'trim');
+      } else if (p.grille === 'wide') {
+        addBox(faces, f0.x - 0.02, f0.yFloor + 0.14, 0, 0.04, 0.18, f0.wFloor*1.2, [15,23,42], 1, 'trim');
+      }
+
+      // Specifieke extra onderdelen per model
+      if (p.splitter) addBox(faces, f0.x - 0.08, f0.yFloor - 0.01, 0, 0.18, 0.03, f0.wFloor*2.04, [15,23,42], 1, 'trim');
+      if (p.diffuser) addBox(faces, fN.x + 0.03, fN.yFloor + 0.07, 0, 0.10, 0.14, fN.wFloor*1.45, [15,23,42], 1, 'trim');
+      if (p.quadExhaust) {
+        [-0.48,-0.36,0.36,0.48].forEach(z => addBox(faces, fN.x + 0.06, fN.yFloor + 0.08, z, 0.08, 0.06, 0.06, [180,190,205], 1, 'metal'));
+      }
+      if (p.scoop) addBox(faces, -0.78, 0.78, 0, 0.34, 0.10, 0.36, paintRgb, 1, 'paint');
+      if (p.roofRails) {
+        addBox(faces, 0.42, 1.30, -0.54, 1.52, 0.04, 0.05, [30,41,59], 1, 'trim');
+        addBox(faces, 0.42, 1.30,  0.54, 1.52, 0.04, 0.05, [30,41,59], 1, 'trim');
+      }
+      if (p.spareWheel) addWheel(faces, fN.x + 0.12, 0.96, 0, 0.34, 0.22, '#334155', 0);
+      if (p.sidePipes) {
+        addBox(faces, 0.2, 0.32, -1.00, 0.55, 0.06, 0.08, [203,213,225], 1, 'metal');
+        addBox(faces, 0.2, 0.32,  1.00, 0.55, 0.06, 0.08, [203,213,225], 1, 'metal');
+      }
+      if (p.sideIntakes) {
+        addBox(faces, 0.22, 0.44, -0.94, 0.44, 0.20, 0.06, [15,23,42], 1, 'trim');
+        addBox(faces, 0.22, 0.44,  0.94, 0.44, 0.20, 0.06, [15,23,42], 1, 'trim');
+      }
+      if (p.truckBed) {
+        addBox(faces, 1.06, 1.08, 0, 1.12, 0.04, 1.72, [20,26,36], 1, 'trim');
+      }
+
+      // Achtervleugels & spoilers
+      if (p.spoiler === 'lip') {
+        addBox(faces, fN.x - 0.04, fN.yRoof + 0.04, 0, 0.12, 0.04, fN.wRoof*1.8, trimRgb, 1, 'trim');
+      } else if (p.spoiler === 'roof') {
+        addBox(faces, fN.x - 0.14, fN.yRoof + 0.36, 0, 0.20, 0.05, fN.wRoof*1.9, paintRgb, 1, 'paint');
+      } else if (p.wing === 'gt' || p.wing === 'rally' || p.wing === 'swan' || p.wing === 'gt3rs') {
+        const wy = p.wing === 'gt3rs' ? 1.24 : p.wing === 'swan' ? 1.12 : 1.02;
+        const ww = p.wing === 'gt3rs' ? 1.92 : 1.66;
+        const wx = fN.x - 0.06;
+        addBox(faces, wx, wy, 0, p.wing === 'gt3rs' ? 0.34 : 0.24, 0.05, ww, p.wing === 'rally' ? paintRgb : trimRgb, 1, 'trim');
+        addBox(faces, wx, (fN.yRoof + wy)*0.5, -0.34, 0.08, wy - fN.yRoof, 0.05, trimRgb, 1, 'trim');
+        addBox(faces, wx, (fN.yRoof + wy)*0.5,  0.34, 0.08, wy - fN.yRoof, 0.05, trimRgb, 1, 'trim');
+        // Endplates
+        addBox(faces, wx, wy, -ww/2, 0.36, 0.26, 0.04, paintRgb, 1, 'paint');
+        addBox(faces, wx, wy,  ww/2, 0.36, 0.26, 0.04, paintRgb, 1, 'paint');
+      } else if (p.wing === 'f40box') {
+        addBox(faces, fN.x - 0.06, 1.02, 0, 0.28, 0.06, 1.72, paintRgb, 1, 'paint');
+        addBox(faces, fN.x - 0.06, 0.86, -0.84, 0.34, 0.34, 0.06, paintRgb, 1, 'paint');
+        addBox(faces, fN.x - 0.06, 0.86,  0.84, 0.34, 0.34, 0.06, paintRgb, 1, 'paint');
+      }
+
+      // 4 Wielen
+      const fx = -g.wb * 0.5, rx = g.wb * 0.5;
+      addWheel(faces, fx, g.wr, -g.wz, g.wr, 0.20, g.rim, spinAngle);
+      addWheel(faces, fx, g.wr,  g.wz, g.wr, 0.20, g.rim, spinAngle);
+      addWheel(faces, rx, g.wr, -g.wz, g.wr, 0.22, g.rim, spinAngle);
+      addWheel(faces, rx, g.wr,  g.wz, g.wr, 0.22, g.rim, spinAngle);
+    }
+
+    function buildF1Car(faces, paintRgb, spinAngle) {
+      const dark = [18, 24, 34];
+      const accent = [239, 68, 68];
+      // Smalle monocoque & neuskegel
+      addBox(faces, -0.35, 0.30, 0, 2.35, 0.28, 0.42, paintRgb, 1, 'paint');
+      addBox(faces, -1.62, 0.22, 0, 0.65, 0.16, 0.22, paintRgb, 1, 'paint');
+      // Meerdelige voorvleugel + endplates
+      addBox(faces, -1.88, 0.12, 0, 0.36, 0.04, 1.88, dark, 1, 'trim');
+      addBox(faces, -1.82, 0.18, 0, 0.22, 0.04, 1.84, accent, 1, 'paint');
+      addBox(faces, -1.84, 0.22, -0.94, 0.44, 0.22, 0.04, paintRgb, 1, 'paint');
+      addBox(faces, -1.84, 0.22,  0.94, 0.44, 0.22, 0.04, paintRgb, 1, 'paint');
+      // Sidepods & vloer
+      addBox(faces, 0.18, 0.08, 0, 2.05, 0.04, 1.56, dark, 1, 'trim');
+      addBox(faces, 0.22, 0.28, -0.46, 1.25, 0.28, 0.42, paintRgb, 1, 'paint');
+      addBox(faces, 0.22, 0.28,  0.46, 1.25, 0.28, 0.42, paintRgb, 1, 'paint');
+      // Airbox + sharkfin + halo
+      addBox(faces, 0.42, 0.56, 0, 0.92, 0.34, 0.16, paintRgb, 1, 'paint');
+      addBox(faces, 0.98, 0.58, 0, 0.72, 0.28, 0.05, accent, 1, 'paint');
+      addBox(faces, -0.18, 0.52, 0, 0.32, 0.06, 0.34, dark, 1, 'trim');
+      // DRS-achtervleugel
+      addBox(faces, 1.48, 0.78, 0, 0.30, 0.06, 1.06, dark, 1, 'trim');
+      addBox(faces, 1.48, 0.90, 0, 0.18, 0.05, 1.06, accent, 1, 'paint');
+      addBox(faces, 1.48, 0.80, -0.53, 0.38, 0.34, 0.04, paintRgb, 1, 'paint');
+      addBox(faces, 1.48, 0.80,  0.53, 0.38, 0.34, 0.04, paintRgb, 1, 'paint');
+      // 4 Brede open wielen
+      addWheel(faces, -1.18, 0.34, -0.84, 0.34, 0.32, '#ef4444', spinAngle);
+      addWheel(faces, -1.18, 0.34,  0.84, 0.34, 0.32, '#ef4444', spinAngle);
+      addWheel(faces,  1.24, 0.36, -0.86, 0.36, 0.40, '#ef4444', spinAngle);
+      addWheel(faces,  1.24, 0.36,  0.86, 0.36, 0.40, '#ef4444', spinAngle);
+    }
+
+    function addAirfoilWing(faces, side, xRoot, yRoot, zRoot, spanHalf, sweep, dihedral, chordR, chordT, rgb, elliptical = false) {
+      const steps = elliptical ? 6 : 2;
+      for (let i = 0; i < steps; i++) {
+        const t0 = i / steps, t1 = (i + 1) / steps;
+        const f0 = elliptical ? Math.sqrt(Math.max(0.08, 1 - t0 * t0 * 0.92)) : 1;
+        const f1 = elliptical ? Math.sqrt(Math.max(0.08, 1 - t1 * t1 * 0.92)) : 1;
+        const c0 = elliptical ? chordR * f0 : chordR + (chordT - chordR) * t0;
+        const c1 = elliptical ? chordR * f1 : chordR + (chordT - chordR) * t1;
+        const z0 = side * (zRoot + spanHalf * t0), z1 = side * (zRoot + spanHalf * t1);
+        const x0 = xRoot + sweep * t0, x1 = xRoot + sweep * t1;
+        const y0 = yRoot + dihedral * t0, y1 = yRoot + dihedral * t1;
+        const th0 = c0 * 0.11, th1 = c1 * 0.11;
+
+        // Bovenzijde & onderzijde (3D dikte!)
+        faces.push({ pts: [[x0,y0+th0,z0],[x0+c0,y0,z0],[x1+c1,y1,z1],[x1,y1+th1,z1]], color: rgb, alpha: 1, mat: 'paint' });
+        faces.push({ pts: [[x0,y0-th0*0.5,z0],[x1,y1-th1*0.5,z1],[x1+c1,y1,z1],[x0+c0,y0,z0]], color: rgb, alpha: 1, mat: 'paint' });
+        // Voorrand
+        faces.push({ pts: [[x0,y0-th0*0.5,z0],[x0,y0+th0,z0],[x1,y1+th1,z1],[x1,y1-th1*0.5,z1]], color: rgb, alpha: 1, mat: 'paint' });
+      }
+    }
+
+    function addPropeller(faces, x, y, z, blades, r, spinAngle) {
+      const dark = [20, 26, 36];
+      addBox(faces, x - 0.06, y, z, 0.14, 0.12, 0.12, [180,190,205], 1, 'metal');
+      for (let i = 0; i < blades; i++) {
+        const a = spinAngle + (i / blades) * Math.PI * 2;
+        const dy = Math.sin(a) * r, dz = Math.cos(a) * r;
+        faces.push({ pts: [[x,y,z],[x,y+dy-0.03,z+dz-0.03],[x,y+dy+0.03,z+dz+0.03]], color: dark, alpha: 0.9, mat: 'trim' });
+      }
+    }
+
+    function buildPlane(faces, vObj, paintRgb, propSpin) {
+      const g = vObj.geo;
+      const accent = [245, 158, 11];
+      const dark = [24, 34, 48];
+      const glass = g.goldCanopy ? [217, 169, 58] : [20, 42, 66];
+
+      if (g.isB2) {
+        // Northrop B-2 Spirit vliegende vleugel met zaagtand-achterrand
+        const ptsTop = [[-1.15,0.14,0],[-0.35,0.12,-0.85],[0.45,0.06,-2.35],[0.92,0.06,-2.15],[0.55,0.06,-1.15],[1.05,0.06,0],[0.55,0.06,1.15],[0.92,0.06,2.15],[0.45,0.06,2.35],[-0.35,0.12,0.85]];
+        faces.push({ pts: ptsTop, color: paintRgb, alpha: 1, mat: 'paint' });
+        faces.push({ pts: ptsTop.map(p => [p[0], -0.06, p[2]]).reverse(), color: paintRgb, alpha: 1, mat: 'paint' });
+        addBox(faces, -0.58, 0.19, 0, 0.44, 0.12, 0.42, glass, 0.9, 'glass');
+        return;
+      }
+
+      // Lofted romp
+      const f = g.fuse;
+      for (let i = 0; i < f.length - 1; i++) {
+        const a = f[i], b = f[i + 1];
+        faces.push({ pts: [[a.x,a.yTop,-a.w],[a.x,a.yTop,a.w],[b.x,b.yTop,b.w],[b.x,b.yTop,-b.w]], color: paintRgb, alpha: 1, mat: 'paint' });
+        faces.push({ pts: [[a.x,a.yBot,-a.w],[b.x,b.yBot,-b.w],[b.x,b.yBot,b.w],[a.x,a.yBot,a.w]], color: paintRgb, alpha: 1, mat: 'paint' });
+        faces.push({ pts: [[a.x,a.yBot, a.w],[b.x,b.yBot, b.w],[b.x,b.yTop, b.w],[a.x,a.yTop, a.w]], color: paintRgb, alpha: 1, mat: 'paint' });
+        faces.push({ pts: [[b.x,b.yBot,-b.w],[a.x,a.yBot,-a.w],[a.x,a.yTop,-a.w],[b.x,b.yTop,-b.w]], color: paintRgb, alpha: 1, mat: 'paint' });
+      }
+      // Cockpit-glas
+      addBox(faces, f[0].x + 0.48, f[1].yTop + 0.03, 0, 0.36, 0.14, f[1].w * 1.15, glass, 0.88, 'glass');
+
+      // Hoofdvleugels (met 3D dikte)
+      const wy = g.wingPos === 'high' ? f[1].yTop * 0.88 : g.wingPos === 'mid' ? 0 : f[1].yBot * 0.45;
+      addAirfoilWing(faces,  1, -0.22, wy, 0.10, g.span/2, g.wingSweep, g.dihedral, g.chordR, g.chordT, paintRgb, g.elliptical);
+      addAirfoilWing(faces, -1, -0.22, wy, 0.10, g.span/2, g.wingSweep, g.dihedral, g.chordR, g.chordT, paintRgb, g.elliptical);
+
+      // Vleugelstijlen (Cessna 172)
+      if (g.struts) {
+        faces.push({ pts: [[-0.08,f[1].yBot,0.28],[-0.04,f[1].yBot,0.28],[-0.04,wy+0.02,0.88],[-0.08,wy+0.02,0.88]], color: dark, alpha:1, mat:'trim' });
+        faces.push({ pts: [[-0.08,f[1].yBot,-0.28],[-0.08,wy+0.02,-0.88],[-0.04,wy+0.02,-0.88],[-0.04,f[1].yBot,-0.28]], color: dark, alpha:1, mat:'trim' });
+      }
+
+      // Winglets
+      const txW = -0.22 + g.wingSweep, tyW = wy + g.dihedral, tzW = 0.10 + g.span/2;
+      if (g.winglet === 'sharklet' || g.winglet === 'blended' || g.winglet === 'wingtip-fence' || g.winglet === 'split-at') {
+        [-1, 1].forEach(s => {
+          faces.push({ pts: [[txW,tyW,s*tzW],[txW+g.chordT,tyW,s*tzW],[txW+g.chordT+0.08,tyW+0.30,s*(tzW+0.04)],[txW+0.08,tyW+0.30,s*(tzW+0.04)]], color: accent, alpha:1, mat:'paint' });
+          if (g.winglet === 'wingtip-fence' || g.winglet === 'split-at') {
+            faces.push({ pts: [[txW,tyW,s*tzW],[txW+g.chordT,tyW,s*tzW],[txW+g.chordT+0.05,tyW-0.18,s*(tzW+0.03)],[txW+0.05,tyW-0.18,s*(tzW+0.03)]], color: accent, alpha:1, mat:'paint' });
+          }
+        });
+      }
+
+      // Canards (Eurofighter)
+      if (g.canards) {
+        addAirfoilWing(faces,  1, -1.05, 0.04, 0.14, 0.42, 0.18, 0, 0.24, 0.12, paintRgb);
+        addAirfoilWing(faces, -1, -1.05, 0.04, 0.14, 0.42, 0.18, 0, 0.24, 0.12, paintRgb);
+      }
+
+      // Staartvlakken
+      const tx = f[f.length - 1].x - 0.18;
+      const ty = f[f.length - 1].yTop;
+      if (g.tail === 'v-tail') {
+        faces.push({ pts: [[tx-0.15,ty,0],[tx+0.18,ty,0],[tx+0.28,ty+0.42, 0.46],[tx+0.06,ty+0.42, 0.46]], color: paintRgb, alpha:1, mat:'paint' });
+        faces.push({ pts: [[tx-0.15,ty,0],[tx+0.18,ty,0],[tx+0.28,ty+0.42,-0.46],[tx+0.06,ty+0.42,-0.46]], color: paintRgb, alpha:1, mat:'paint' });
+      } else if (g.tail === 'twin-canted-out' || g.tail === 'twin-canted-in') {
+        const lean = g.tail === 'twin-canted-out' ? 0.18 : -0.14;
+        [-1, 1].forEach(s => {
+          faces.push({ pts: [[tx-0.20,ty,s*0.26],[tx+0.20,ty,s*0.26],[tx+0.30,ty+0.54,s*(0.26+lean)],[tx+0.06,ty+0.54,s*(0.26+lean)]], color: paintRgb, alpha:1, mat:'paint' });
+        });
+      } else {
+        faces.push({ pts: [[tx-0.28,ty,0],[tx+0.20,ty,0],[tx+0.36,ty+0.68,0],[tx+0.08,ty+0.68,0]], color: paintRgb, alpha:1, mat:'paint' });
+        if (g.tail !== 'delta-tailless') {
+          const hy = g.tail === 't-tail' ? ty + 0.64 : ty - 0.04;
+          addAirfoilWing(faces,  1, tx - 0.06, hy, 0.02, 0.64, 0.24, 0, 0.28, 0.14, paintRgb);
+          addAirfoilWing(faces, -1, tx - 0.06, hy, 0.02, 0.64, 0.24, 0, 0.28, 0.14, paintRgb);
+        }
+      }
+
+      // Sponsons (C-17)
+      if (g.sponsons) {
+        addBox(faces, 0.05, -0.34, -0.44, 0.95, 0.20, 0.16, paintRgb, 1, 'paint');
+        addBox(faces, 0.05, -0.34,  0.44, 0.95, 0.20, 0.16, paintRgb, 1, 'paint');
+      }
+
+      // Straalmotoren
+      if (g.engines) {
+        g.engines.forEach(e => {
+          addBox(faces, e.x, e.y, e.z, e.len, e.r*2, e.r*2, [100,116,139], 1, 'metal');
+          addBox(faces, e.x - e.len/2 - 0.02, e.y, e.z, 0.05, e.r*1.7, e.r*1.7, [15,23,42], 1, 'trim');
+          if (e.cone) {
+            addBox(faces, e.x - e.len/2 - 0.16, e.y, e.z, 0.24, e.r*0.7, e.r*0.7, [30,41,59], 1, 'metal');
+          }
+        });
+      }
+
+      // Draaiende propellers
+      if (g.props) {
+        g.props.forEach(p => addPropeller(faces, p.x, p.y, p.z, p.blades, p.r, propSpin));
+      }
+
+      // Landingsgestel (vast of uitklapbaar)
+      const showGear = g.fixedGear || (g.retractable && state.gearDown);
+      if (showGear) {
+        addWheel(faces, -0.78, -0.52, 0, 0.10, 0.08, '#94a3b8', 0);
+        addWheel(faces,  0.14, -0.52, -0.44, 0.12, 0.10, '#94a3b8', 0);
+        addWheel(faces,  0.14, -0.52,  0.44, 0.12, 0.10, '#94a3b8', 0);
+      }
+    }
+
+    /* =========================================================================
+       7. 3D CANVAS RENDERER, Z-SORTERING, LUCHTSTROOM & WERVELS
+       ========================================================================= */
+    const canvas = document.getElementById('windCanvas');
+    const ctx = canvas.getContext('2d');
+    const stage = document.getElementById('canvasStage');
+    let cw = 800, ch = 460, animT = 0, lastTs = 0, wheelSpin = 0, propSpin = 0;
+
+    function resizeCanvas() {
+      const r = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = Math.max(280, r.width);
+      ch = Math.max(240, r.height);
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    new ResizeObserver(resizeCanvas).observe(stage);
+
+    function project3D(x, y, z, pitchRad = 0) {
+      let px = x, py = y, pz = z;
+      if (pitchRad !== 0) {
+        const cp = Math.cos(pitchRad), sp = Math.sin(pitchRad);
+        const nx = px * cp + py * sp;
+        const ny = -px * sp + py * cp;
+        px = nx; py = ny;
+      }
+      const ca = Math.cos(state.az), sa = Math.sin(state.az);
+      const rx = px * ca - pz * sa;
+      const rz = px * sa + pz * ca;
+
+      const ce = Math.cos(state.el), se = Math.sin(state.el);
+      const ry = py * ce - rz * se;
+      const depth = py * se + rz * ce;
+
+      const camDist = 6.2;
+      const focal = Math.min(cw, ch) * 0.90 * state.zoom;
+      const denom = camDist + depth;
+      if (denom < 0.35) return null;
+      const sc = focal / denom;
+      return { sx: cw * 0.5 + rx * sc, sy: ch * 0.54 - ry * sc, depth: denom, sc };
+    }
+
+    function shadeFace(pts, rgb, mat) {
+      if (state.renderMode === 'clay') rgb = mat === 'tire' ? [55, 62, 74] : [148, 163, 184];
+      const [a, b, c] = pts;
+      const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+      const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+      const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      const dot = Math.abs((nx/len)*-0.38 + (ny/len)*0.82 + (nz/len)*0.42);
+      const mult = (mat === 'light') ? 1.15 : 0.46 + dot * 0.62;
+      return `rgb(${Math.min(255,Math.round(rgb[0]*mult))},${Math.min(255,Math.round(rgb[1]*mult))},${Math.min(255,Math.round(rgb[2]*mult))})`;
+    }
+
+    function speedColor(normV, alpha = 0.8) {
+      if (state.flowMode === 'smoke') return `rgba(220, 240, 255, ${alpha * 0.52})`;
+      const t = Math.max(0, Math.min(1, (normV - 0.72) / 0.66));
+      let r, g, b;
+      if (t < 0.35) { const k = t/0.35; r = 59+k*(56-59); g = 130+k*(189-130); b = 246+k*(248-246); }
+      else if (t < 0.68) { const k = (t-0.35)/0.33; r = 56+k*(16-56); g = 189+k*(185-189); b = 248+k*(129-248); }
+      else { const k = (t-0.68)/0.32; r = 16+k*(239-16); g = 185+k*(68-185); b = 129+k*(68-129); }
+      return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${alpha})`;
+    }
+
+    function drawFloorAndShadow(vObj, spdFactor) {
+      const y = vObj.category === 'auto' ? 0 : -0.95;
+      const half = 3.2, step = 0.64;
+      const shift = vObj.category === 'auto' && state.playing ? (animT * spdFactor * 0.65) % step : 0;
+
+      ctx.strokeStyle = vObj.category === 'auto' ? 'rgba(56, 189, 248, 0.14)' : 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let z = -half; z <= half + 0.01; z += step) {
+        const p1 = project3D(-half, y, z), p2 = project3D(half, y, z);
+        if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke(); }
+      }
+      for (let x = -half + shift; x <= half + 0.01; x += step) {
+        const p1 = project3D(x, y, -half), p2 = project3D(x, y, half);
+        if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke(); }
+      }
+      // Subtiele grondschaduw
+      const sp = project3D(0, y + 0.01, 0);
+      if (sp) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(sp.sx, sp.sy, 110 * state.zoom, 34 * state.zoom, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawStreamlines(vObj, aero) {
+      const isPlane = vObj.category === 'vliegtuig';
+      const dens = state.flowDensity;
+      const yRows = dens === 1 ? (isPlane ? [-0.45, 0.45] : [0.42, 1.15])
+                  : dens === 2 ? (isPlane ? [-0.72, -0.22, 0.28, 0.72] : [0.22, 0.62, 1.05, 1.48])
+                  : (isPlane ? [-0.85, -0.5, -0.15, 0.20, 0.55, 0.85] : [0.18, 0.45, 0.75, 1.05, 1.35, 1.65]);
+      const zCols = dens === 1 ? [-0.75, 0, 0.75] : dens === 2 ? [-1.15, -0.56, 0, 0.56, 1.15] : [-1.4, -0.9, -0.45, 0, 0.45, 0.9, 1.4];
+      const segs = 22;
+
+      for (const y0 of yRows) {
+        for (const z0 of zCols) {
+          ctx.beginPath();
+          let started = false, peakV = 1.0;
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const x = -2.65 + t * 5.3;
+            const rB = Math.exp(-x * x * 0.8) * Math.exp(-z0 * z0 * 0.75);
+            let y = y0, z = z0;
+
+            if (isPlane) {
+              const liftP = (0.14 + state.aoaDeg * 0.015) * rB;
+              if (y0 >= 0) y += liftP; else y += liftP * 0.3;
+              if (x > 0.55) y -= (state.aoaDeg * 0.013) * (x - 0.55);
+              if (aero.isStall && x > -0.2 && y0 > 0) y += Math.sin(animT * 9 + x * 4 + z0 * 3) * 0.16 * rB;
+            } else {
+              const hBoost = vObj.height ? Math.min(0.65, vObj.height * 0.26) : 0.38;
+              if (y0 < 1.5) y += hBoost * rB;
+              if (Math.abs(z0) > 0.3 && y0 < 1.0) z += Math.sign(z0) * 0.28 * rB;
+              if (x > 1.05) {
+                const wEnv = Math.exp(-(x - 1.05) * 0.68) * Math.exp(-z0 * z0 * 0.85) * vObj.cd;
+                y += Math.sin(animT * 6.5 + x * 4.5 + z0 * 4) * 0.18 * wEnv;
+                z += Math.cos(animT * 5.5 + x * 3.8 + y0 * 4) * 0.14 * wEnv;
+              }
+            }
+            const locV = 1.0 + rB * (isPlane ? 0.38 + state.aoaDeg * 0.016 : 0.44) - (x > 1.05 ? 0.20 * vObj.cd : 0);
+            if (locV > peakV) peakV = locV;
+            const p = project3D(x, y, z, 0);
+            if (!p) continue;
+            if (!started) { ctx.moveTo(p.sx, p.sy); started = true; } else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.strokeStyle = speedColor(peakV, 0.72);
+          ctx.lineWidth = state.flowMode === 'smoke' ? 1.3 : 1.65;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function drawVortices(vObj, aero) {
+      if (!state.showVortices) return;
+      if (vObj.category === 'vliegtuig') {
+        const halfSpan = (vObj.geo.span || 2.8) * 0.5;
+        const strength = Math.max(0.08, Math.min(0.45, Math.abs(aero.clEff) * 0.24 + (aero.isStall ? 0.16 : 0)));
+        [-1, 1].forEach(side => {
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i <= 40; i++) {
+            const t = i / 40;
+            const x = 0.4 + t * 2.55;
+            const ang = t * 14 - animT * 5.5 * side;
+            const rad = strength * (0.35 + t * 0.85);
+            const y = Math.cos(ang) * rad - t * 0.24 * (state.aoaDeg / 10);
+            const z = side * halfSpan + Math.sin(ang) * rad;
+            const p = project3D(x, y, z, 0);
+            if (!p) continue;
+            if (!started) { ctx.moveTo(p.sx, p.sy); started = true; } else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.strokeStyle = aero.isStall ? 'rgba(239, 68, 68, 0.82)' : 'rgba(56, 189, 248, 0.68)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        });
+      } else {
+        const radBase = 0.20 + vObj.cd * 0.42;
+        for (let ring = 0; ring < 3; ring++) {
+          const x = 1.35 + ring * 0.50 + ((animT * 0.85) % 0.50);
+          const alpha = Math.max(0.12, 0.55 - ring * 0.16);
+          ctx.beginPath();
+          for (let i = 0; i <= 20; i++) {
+            const a = (i / 20) * Math.PI * 2 + animT * 3.2;
+            const p = project3D(x, 0.62 + Math.sin(a) * radBase * 0.78, Math.cos(a) * radBase * 1.15, 0);
+            if (!p) continue;
+            if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.strokeStyle = `rgba(245, 158, 11, ${alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function drawVector3D(x1, y1, z1, x2, y2, z2, color, label) {
+      const p1 = project3D(x1, y1, z1), p2 = project3D(x2, y2, z2);
+      if (!p1 || !p2) return;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+      const ang = Math.atan2(p2.sy - p1.sy, p2.sx - p1.sx);
+      ctx.beginPath();
+      ctx.moveTo(p2.sx, p2.sy);
+      ctx.lineTo(p2.sx - 9 * Math.cos(ang - 0.5), p2.sy - 9 * Math.sin(ang - 0.5));
+      ctx.lineTo(p2.sx - 9 * Math.cos(ang + 0.5), p2.sy - 9 * Math.sin(ang + 0.5));
+      ctx.closePath(); ctx.fill();
+      ctx.font = '700 11px ui-monospace, monospace';
+      ctx.fillText(label, p2.sx + 7, p2.sy + 4);
+    }
+
+    function renderLoop(ts) {
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      const vObj = getActive();
+      const aero = computeAero(vObj, state.speedKmh, state.altM, state.aoaDeg);
+      const spdFactor = Math.max(0.8, Math.min(3.8, Math.sqrt(state.speedKmh) * 0.14));
+
+      if (state.playing) {
+        animT += dt * spdFactor * 1.45;
+        wheelSpin += dt * (state.speedKmh / 24);
+        propSpin += dt * 28;
+      }
+      if (state.autoRotate && state.playing) {
+        state.az = (state.az + dt * 0.28) % (Math.PI * 2);
+        updateCamHud();
+      }
+
+      ctx.clearRect(0, 0, cw, ch);
+      drawFloorAndShadow(vObj, spdFactor);
+      drawStreamlines(vObj, aero);
+
+      const pitchRad = vObj.category === 'vliegtuig' ? (state.aoaDeg * Math.PI) / 180 : 0;
+      const paintRgb = hexToRgb(vObj.paint || '#38bdf8');
+      const rawFaces = [];
+      if (vObj.category === 'auto') {
+        if (vObj.geo.isF1) buildF1Car(rawFaces, paintRgb, wheelSpin);
+        else buildLoftedCar(rawFaces, vObj, paintRgb, wheelSpin);
+      } else {
+        buildPlane(rawFaces, vObj, paintRgb, propSpin);
+      }
+
+      const sorted = rawFaces.map(f => {
+        const proj = f.pts.map(p => project3D(p[0], p[1], p[2], pitchRad)).filter(Boolean);
+        if (proj.length < 3) return null;
+        const avgD = proj.reduce((s, p) => s + p.depth, 0) / proj.length;
+        return { proj, avgD, fill: shadeFace(f.pts, f.color, f.mat), alpha: f.alpha };
+      }).filter(Boolean).sort((a, b) => b.avgD - a.avgD);
+
+      sorted.forEach(f => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(f.proj[0].sx, f.proj[0].sy);
+        for (let i = 1; i < f.proj.length; i++) ctx.lineTo(f.proj[i].sx, f.proj[i].sy);
+        ctx.closePath();
+
+        if (state.renderMode === 'wire') {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        } else {
+          ctx.globalAlpha = f.alpha;
+          ctx.fillStyle = f.fill;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(10, 16, 28, 0.35)';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      drawVortices(vObj, aero);
+
+      if (state.showVectors) {
+        const baseY = vObj.category === 'auto' ? 0.58 : 0;
+        const dragLen = 0.65 + Math.min(1.15, Math.log10(Math.max(10, aero.fd)) * 0.18);
+        drawVector3D(0.95, baseY, 0, 0.95 + dragLen, baseY, 0, '#ef4444', `Fd ${fmtF(aero.fd)}`);
+        const liftDir = aero.fl < 0 ? -1 : 1;
+        const liftLen = 0.55 + Math.min(1.1, Math.log10(Math.max(10, Math.abs(aero.fl))) * 0.16);
+        const lCol = aero.fl < 0 ? '#a855f7' : '#10b981';
+        drawVector3D(0, baseY + (vObj.category === 'auto' ? 0.38 : 0), 0, 0, baseY + (vObj.category === 'auto' ? 0.38 : 0) + liftDir * liftLen, 0, lCol, `${aero.fl < 0 ? 'Downforce' : 'Lift'} ${fmtF(Math.abs(aero.fl))}`);
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    /* =========================================================================
+       8. 360° ORBIT & PINCH-TO-ZOOM BEDIENING
+       ========================================================================= */
+    let dragging = false, lastX = 0, lastY = 0, lastPinch = 0;
+
+    function updateCamHud() {
+      const azDeg = Math.round(((state.az * 180) / Math.PI + 360) % 360);
+      const elDeg = Math.round((state.el * 180) / Math.PI);
+      document.getElementById('hudCam').textContent = `az ${azDeg}° / el ${elDeg}°`;
+    }
+    function syncAutoRotateBtn() {
+      const btn = document.getElementById('autoRotateBtn');
+      btn.textContent = `Auto-360°: ${state.autoRotate ? 'AAN' : 'UIT'}`;
+      btn.classList.toggle('btn-green', state.autoRotate);
+    }
+
+    canvas.addEventListener('mousedown', e => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      state.autoRotate = false; syncAutoRotateBtn();
+    });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      state.az -= (e.clientX - lastX) * 0.008;
+      state.el = Math.max(-1.0, Math.min(1.42, state.el + (e.clientY - lastY) * 0.007));
+      lastX = e.clientX; lastY = e.clientY;
+      updateCamHud();
+    });
+    window.addEventListener('mouseup', () => dragging = false);
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      state.zoom = Math.max(0.55, Math.min(2.2, state.zoom - e.deltaY * 0.001));
+    }, { passive: false });
+
+    canvas.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        dragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+        state.autoRotate = false; syncAutoRotateBtn();
+      } else if (e.touches.length === 2) {
+        dragging = false;
+        lastPinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', e => {
+      if (e.touches.length === 1 && dragging) {
+        const tx = e.touches[0].clientX, ty = e.touches[0].clientY;
+        state.az -= (tx - lastX) * 0.01;
+        state.el = Math.max(-1.0, Math.min(1.42, state.el + (ty - lastY) * 0.008));
+        lastX = tx; lastY = ty;
+        updateCamHud();
+      } else if (e.touches.length === 2) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (lastPinch > 0) state.zoom = Math.max(0.55, Math.min(2.2, state.zoom * (d / lastPinch)));
+        lastPinch = d;
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchend', () => { dragging = false; lastPinch = 0; });
+
+    /* =========================================================================
+       9. UI RENDERING, VERGELIJKING & EIGEN VOERTUIG MODAL
+       ========================================================================= */
+    function populateShapeFilter() {
+      const sel = document.getElementById('shapeFilter');
+      const shapes = [...new Set(getAll()
+        .filter(v => state.catFilter === 'all' || v.category === state.catFilter)
+        .map(v => v.shape))];
+      sel.innerHTML = `<option value="all">Alle vormklassen</option>` + shapes.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (!shapes.includes(state.shapeFilter)) state.shapeFilter = 'all';
+      sel.value = state.shapeFilter;
+    }
+
+    function renderChips() {
+      const q = state.search.trim().toLowerCase();
+      const list = getAll().filter(v => {
+        if (state.catFilter !== 'all' && v.category !== state.catFilter) return false;
+        if (state.shapeFilter !== 'all' && v.shape !== state.shapeFilter) return false;
+        if (!q) return true;
+        return v.name.toLowerCase().includes(q) || v.short.toLowerCase().includes(q) || v.shape.toLowerCase().includes(q);
+      });
+      const row = document.getElementById('chipsRow');
+      if (list.length === 0) {
+        row.innerHTML = `<span style="font-size:12px;color:var(--muted);padding:6px 0;">Geen modellen gevonden. Voeg er zelf een toe via <strong>+ Eigen voertuig</strong>.</span>`;
+        return;
+      }
+      row.innerHTML = list.map(v =>
+        `<button class="chip ${v.id === state.activeId ? 'active' : ''}" data-id="${v.id}">
+          <span class="paint-dot" style="background:${v.paint || '#38bdf8'}"></span>
+          <span>${v.short}</span>
+          <span class="chip-cd">${v.cd.toFixed(3)}</span>
+        </button>`
+      ).join('');
+      row.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => selectVehicle(b.dataset.id)));
+    }
+
+    function populateCompareSelect() {
+      const sel = document.getElementById('compareSelect');
+      sel.innerHTML = getAll().map(v => `<option value="${v.id}" ${v.id === state.compareId ? 'selected' : ''}>${v.name} (${v.category === 'auto' ? 'Auto' : 'Vliegtuig'})</option>`).join('');
+    }
+
+    function selectVehicle(id) {
+      const v = getAll().find(x => x.id === id);
+      if (!v) return;
+      state.activeId = v.id;
+      state.speedKmh = v.typicalSpeed;
+      state.altM = v.typicalAlt || 0;
+      state.aoaDeg = v.category === 'vliegtuig' ? 2.0 : 0;
+
+      const spSlider = document.getElementById('speedSlider');
+      const minSp = v.category === 'auto' ? 20 : 60;
+      const maxSp = v.maxSpeed || (v.category === 'auto' ? 360 : 1200);
+      spSlider.min = minSp; spSlider.max = maxSp; spSlider.step = maxSp > 1200 ? 10 : 5; spSlider.value = state.speedKmh;
+      document.getElementById('spdMin').textContent = `${minSp} km/u`;
+      document.getElementById('spdMax').textContent = `${maxSp} km/u`;
+
+      const altSlider = document.getElementById('altSlider');
+      const maxAlt = v.category === 'auto' ? 2500 : 18500;
+      altSlider.max = maxAlt; altSlider.step = v.category === 'auto' ? 50 : 250; altSlider.value = state.altM;
+      document.getElementById('altMax').textContent = `${maxAlt.toLocaleString('nl-NL')} m`;
+
+      document.getElementById('aoaSlider').value = state.aoaDeg;
+      document.getElementById('aoaBlock').classList.toggle('hidden', v.category !== 'vliegtuig');
+      document.getElementById('stallTick').textContent = `Stall > ${v.stallAngle || 15}°`;
+      document.getElementById('deleteCustomBtn').classList.toggle('hidden', !v.custom);
+
+      const gearBtn = document.getElementById('gearBtn');
+      const hasRetract = v.category === 'vliegtuig' && v.geo && v.geo.retractable;
+      gearBtn.classList.toggle('hidden', !hasRetract);
+      if (hasRetract) gearBtn.textContent = `Gestel: ${state.gearDown ? 'UIT' : 'IN'}`;
+
+      renderChips();
+      updateUI();
+    }
+
+    function updateUI() {
+      const v = getActive();
+      const a = computeAero(v, state.speedKmh, state.altM, state.aoaDeg);
+      const areaLbl = v.category === 'auto' ? 'A' : 'S';
+      const lenLbl = v.category === 'auto' ? 'L' : 'c';
+
+      const cb = document.getElementById('catBadge');
+      cb.textContent = v.category === 'auto' ? 'Auto' : 'Vliegtuig';
+      cb.className = `badge ${v.category === 'auto' ? 'badge-auto' : 'badge-vliegtuig'}`;
+      document.getElementById('shapeBadge').textContent = v.shape;
+      document.getElementById('sourceBadge').textContent = v.source || 'Eigen invoer';
+      document.getElementById('stallBadge').classList.toggle('hidden', !a.isStall);
+      const mb = document.getElementById('machBadge');
+      mb.classList.toggle('hidden', v.category !== 'vliegtuig' || a.mach < 0.3);
+      mb.textContent = `Mach ${a.mach.toFixed(2)}${a.mach >= 1 ? ' (Supersoon)' : a.mach > 0.8 ? ' (Transsoon)' : ''}`;
+
+      document.getElementById('activeName').textContent = v.name;
+      document.getElementById('activeSub').textContent = `${v.year || 'Custom'} • Cd ${v.cd.toFixed(3)} • CL ${v.cl.toFixed(3)} • ${areaLbl} ${v.area} m² • ${lenLbl} ${a.refL} m`;
+
+      document.getElementById('speedVal').textContent = `${Math.round(state.speedKmh)} km/u`;
+      document.getElementById('speedExtraVal').textContent = v.category === 'vliegtuig' ? `(${a.v.toFixed(1)} m/s • ${Math.round(state.speedKmh/1.852)} kt • M ${a.mach.toFixed(2)})` : `(${a.v.toFixed(1)} m/s)`;
+      document.getElementById('altVal').textContent = `${state.altM.toLocaleString('nl-NL')} m`;
+      document.getElementById('aoaVal').textContent = `${state.aoaDeg.toFixed(1)}°`;
+      document.getElementById('hudSpeed').textContent = `v = ${Math.round(state.speedKmh)} km/u`;
+      document.getElementById('hudRho').textContent = `ρ = ${a.isa.rho.toFixed(3)} kg/m³`;
+      const hudAoa = document.getElementById('hudAoa');
+      hudAoa.classList.toggle('hidden', v.category !== 'vliegtuig');
+      hudAoa.textContent = `α = ${state.aoaDeg.toFixed(1)}°`;
+
+      document.getElementById('isaRho').textContent = a.isa.rho.toFixed(3);
+      document.getElementById('isaTemp').textContent = (a.isa.T - 273.15).toFixed(1);
+      document.getElementById('isaP').textContent = (a.isa.p / 1000).toFixed(1);
+      document.getElementById('isaQ').textContent = (a.q / 1000).toFixed(2);
+
+      document.getElementById('kpiFd').textContent = fmtF(a.fd);
+      document.getElementById('kpiFdSub').textContent = `Cd (eff): ${a.cdEff.toFixed(3)}`;
+      document.getElementById('kpiFlLabel').innerHTML = a.fl < 0 ? 'Downforce ↓ <span class="mono">Fl</span>' : 'Lift ↑ <span class="mono">Fl</span>';
+      const flEl = document.getElementById('kpiFl');
+      flEl.textContent = fmtF(Math.abs(a.fl));
+      flEl.className = `kpi-value ${a.fl < 0 ? 'c-purple' : 'c-green'}`;
+      document.getElementById('kpiFlSub').textContent = `CL (eff): ${a.clEff.toFixed(3)}`;
+      document.getElementById('kpiPd').textContent = fmtP(a.pd);
+      document.getElementById('kpiPdHp').textContent = `${(a.pd / 735.49875).toFixed(1)} pk`;
+      document.getElementById('kpiRe').textContent = fmtSci(a.re);
+      document.getElementById('kpiReSub').textContent = a.re > 5e5 ? 'Turbulent domein' : 'Overgang / Laminair';
+      document.getElementById('kpiCdA').textContent = `${(a.cdEff * v.area).toFixed(3)} m²`;
+      document.getElementById('kpiRatio').textContent = a.ld.toFixed(2);
+
+      const pExtra = document.getElementById('planeExtraRow');
+      pExtra.classList.toggle('hidden', v.category !== 'vliegtuig');
+      if (v.category === 'vliegtuig') {
+        document.getElementById('kpiAR').textContent = a.ar.toFixed(1);
+        document.getElementById('kpiSpan').textContent = v.span ? `b = ${v.span} m` : 'Geschat';
+        document.getElementById('kpiMach').textContent = a.mach.toFixed(2);
+        document.getElementById('kpiMachSub').textContent = a.mach >= 1 ? 'Supersoon' : a.mach > 0.8 ? 'Transsoon' : 'Subsoon';
+      }
+
+      // Info & formules tab
+      document.getElementById('infoTitle').textContent = v.name;
+      document.getElementById('infoSourceBadge').textContent = v.source || 'Eigen invoer';
+      document.getElementById('infoSummary').textContent = v.summary || 'Eigen gebruikersmodel.';
+      document.getElementById('infoSpecs').innerHTML = [
+        ['Lengte', `${v.length} m`],
+        [v.category === 'auto' ? 'Breedte' : 'Spanwijdte', `${v.width || v.span || '-'} m`],
+        ['Hoogte', `${v.height || '-'} m`],
+        [v.category === 'auto' ? 'Frontaal opp. A' : 'Vleugelopp. S', `${v.area} m²`],
+        ['Bouwjaar', `${v.year || 'Custom'}`],
+        ['Aandrijving', v.engine || '-']
+      ].map(s => `<div class="spec-item"><div class="k">${s[0]}</div><div class="v">${s[1]}</div></div>`).join('');
+      document.getElementById('infoFeatures').innerHTML = (v.features || []).map(f => `<li><span class="arrow">▸</span><span>${f}</span></li>`).join('');
+      document.getElementById('formulasWrap').innerHTML = `
+        <div class="formula-card"><div class="eq">Fd = ½ · ρ · v² · Cd · ${areaLbl}</div><div class="c-red">= 0.5 × ${a.isa.rho.toFixed(3)} × ${a.v.toFixed(1)}² × ${a.cdEff.toFixed(3)} × ${v.area} = <strong>${fmtF(a.fd)}</strong></div></div>
+        <div class="formula-card"><div class="eq">Pd = Fd · v</div><div class="c-cyan">= ${a.fd.toFixed(0)} × ${a.v.toFixed(1)} = <strong>${fmtP(a.pd)}</strong> (${(a.pd/735.5).toFixed(1)} pk)</div></div>
+        <div class="formula-card"><div class="eq">Fl = ½ · ρ · v² · CL · ${areaLbl}</div><div class="c-purple">= 0.5 × ${a.isa.rho.toFixed(3)} × ${a.v.toFixed(1)}² × ${a.clEff.toFixed(3)} × ${v.area} = <strong>${fmtF(a.fl)}</strong></div></div>
+        <div class="formula-card"><div class="eq">Re = (ρ · v · ${lenLbl}) / μ</div><div>= (${a.isa.rho.toFixed(3)} × ${a.v.toFixed(1)} × ${a.refL}) / ${fmtSci(a.isa.mu)} = <strong>${fmtSci(a.re)}</strong></div></div>
+        ${v.category === 'vliegtuig' ? `<div class="formula-card"><div class="eq">AR = b² / S &nbsp;|&nbsp; L/D = |CL| / Cd</div><div class="c-green">AR = <strong>${a.ar.toFixed(1)}</strong> &nbsp;|&nbsp; L/D = <strong>${a.ld.toFixed(1)}</strong></div></div>` : ''}
+      `;
+
+      // Vergelijken tab
+      const vB = getAll().find(x => x.id === state.compareId) || BASE_VEHICLES[0];
+      const b = computeAero(vB, state.speedKmh, state.altM, vB.category === 'vliegtuig' ? state.aoaDeg : 0);
+      document.getElementById('compSpeedLbl').textContent = `${Math.round(state.speedKmh)} km/u`;
+      document.getElementById('compAltLbl').textContent = `${state.altM.toLocaleString('nl-NL')} m`;
+      document.getElementById('compHeadA').textContent = v.short;
+      document.getElementById('compHeadB').textContent = vB.short;
+      document.getElementById('compareBody').innerHTML = [
+        ['Categorie / Vorm', `${v.category} (${v.shape})`, `${vB.category} (${vB.shape})`],
+        ['Cd (eff)', a.cdEff.toFixed(3), b.cdEff.toFixed(3)],
+        ['CL (eff)', a.clEff.toFixed(3), b.clEff.toFixed(3)],
+        ['Oppervlak (A/S)', `${v.area} m²`, `${vB.area} m²`],
+        ['Cd·A (effectief)', `${(a.cdEff*v.area).toFixed(3)} m²`, `${(b.cdEff*vB.area).toFixed(3)} m²`],
+        ['Luchtweerstand Fd', fmtF(a.fd), fmtF(b.fd)],
+        ['Lift / Downforce Fl', `${a.fl < 0 ? '↓ ' : '↑ '}${fmtF(Math.abs(a.fl))}`, `${b.fl < 0 ? '↓ ' : '↑ '}${fmtF(Math.abs(b.fl))}`],
+        ['Benodigd verm. Pd', fmtP(a.pd), fmtP(b.pd)]
+      ].map(r => `<tr><td>${r[0]}</td><td class="c-cyan">${r[1]}</td><td class="c-amber">${r[2]}</td></tr>`).join('');
+
+      document.getElementById('compareBars').innerHTML = [
+        { name: 'Luchtweerstand Fd', va: a.fd, vb: b.fd, fn: fmtF },
+        { name: '|Lift / Downforce| Fl', va: Math.abs(a.fl), vb: Math.abs(b.fl), fn: fmtF },
+        { name: 'Benodigd vermogen Pd', va: a.pd, vb: b.pd, fn: fmtP }
+      ].map(it => {
+        const mx = Math.max(it.va, it.vb, 1);
+        return `<div><div style="font-size:12px;font-weight:600;">${it.name}</div>
+          <div class="bar-row"><span class="bar-label c-cyan">${it.fn(it.va)}</span><div class="bar-track"><div class="bar-fill-a" style="width:${(it.va/mx)*100}%"></div></div></div>
+          <div class="bar-row"><span class="bar-label c-amber">${it.fn(it.vb)}</span><div class="bar-track"><div class="bar-fill-b" style="width:${(it.vb/mx)*100}%"></div></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.catFilter = btn.dataset.cat;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      populateShapeFilter(); renderChips();
+    }));
+    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderChips(); });
+    document.getElementById('shapeFilter').addEventListener('change', e => { state.shapeFilter = e.target.value; renderChips(); });
+    document.getElementById('compareSelect').addEventListener('change', e => { state.compareId = e.target.value; updateUI(); });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      const t = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('tab-tunnel').classList.toggle('hidden', t !== 'tunnel');
+      document.getElementById('tab-info').classList.toggle('hidden', t !== 'info');
+      document.getElementById('tab-compare').classList.toggle('hidden', t !== 'compare');
+    }));
+
+    document.querySelectorAll('.render-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.renderMode = btn.dataset.render;
+      document.querySelectorAll('.render-btn').forEach(b => b.classList.toggle('btn-cyan', b === btn));
+    }));
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.flowMode = btn.dataset.mode;
+      document.getElementById('colorLegend').classList.toggle('hidden', state.flowMode !== 'pressure');
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('btn-cyan', b === btn));
+    }));
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
+      const p = btn.dataset.preset;
+      state.autoRotate = false; syncAutoRotateBtn();
+      if (p === 'iso' || p === 'reset') { state.az = 0.56; state.el = 0.28; state.zoom = 1.0; }
+      else if (p === 'side') { state.az = 0; state.el = 0.04; }
+      else if (p === 'front') { state.az = Math.PI/2; state.el = 0.08; }
+      else if (p === 'rear') { state.az = -Math.PI/2; state.el = 0.12; }
+      else if (p === 'top') { state.az = 0; state.el = 1.38; }
+      else if (p === 'bottom') { state.az = 0; state.el = -0.95; }
+      updateCamHud();
+    }));
+
+    document.getElementById('autoRotateBtn').addEventListener('click', () => { state.autoRotate = !state.autoRotate; syncAutoRotateBtn(); });
+    document.getElementById('zoomInBtn').addEventListener('click', () => state.zoom = Math.min(2.2, state.zoom * 1.18));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => state.zoom = Math.max(0.55, state.zoom / 1.18));
+    document.getElementById('toggleVorticesBtn').addEventListener('click', e => {
+      state.showVortices = !state.showVortices;
+      e.target.textContent = `Wervels: ${state.showVortices ? 'AAN' : 'UIT'}`;
+      e.target.classList.toggle('btn-cyan', state.showVortices);
+    });
+    document.getElementById('toggleVectorsBtn').addEventListener('click', e => {
+      state.showVectors = !state.showVectors;
+      e.target.textContent = `Vectoren: ${state.showVectors ? 'AAN' : 'UIT'}`;
+      e.target.classList.toggle('btn-amber', state.showVectors);
+    });
+    document.getElementById('gearBtn').addEventListener('click', e => {
+      state.gearDown = !state.gearDown;
+      e.target.textContent = `Gestel: ${state.gearDown ? 'UIT' : 'IN'}`;
+      updateUI();
+    });
+    document.getElementById('playPauseBtn').addEventListener('click', e => {
+      state.playing = !state.playing;
+      e.target.textContent = state.playing ? '⏸ Pauze' : '▶ Hervat';
+    });
+
+    document.getElementById('speedSlider').addEventListener('input', e => { state.speedKmh = parseFloat(e.target.value); updateUI(); });
+    document.getElementById('altSlider').addEventListener('input', e => { state.altM = parseFloat(e.target.value); updateUI(); });
+    document.getElementById('aoaSlider').addEventListener('input', e => { state.aoaDeg = parseFloat(e.target.value); updateUI(); });
+    document.getElementById('densitySlider').addEventListener('input', e => {
+      state.flowDensity = parseInt(e.target.value, 10);
+      document.getElementById('densityVal').textContent = state.flowDensity === 1 ? 'Laag' : state.flowDensity === 2 ? 'Normaal' : 'Hoog (CFD)';
+    });
+    document.getElementById('resetTypicalBtn').addEventListener('click', () => selectVehicle(state.activeId));
+
+    // Modal Eigen Voertuig
+    const modal = document.getElementById('customModal');
+    const mTpl = document.getElementById('mTemplate');
+    mTpl.innerHTML = BASE_VEHICLES.map(v => `<option value="${v.id}">${v.category === 'auto' ? 'Auto' : 'Vliegtuig'} — ${v.name}</option>`).join('');
+    function applyTpl() {
+      const b = BASE_VEHICLES.find(x => x.id === mTpl.value) || BASE_VEHICLES[0];
+      document.getElementById('mPaint').value = b.paint || '#38bdf8';
+      document.getElementById('mSpeed').value = b.typicalSpeed;
+      document.getElementById('mAlt').value = b.typicalAlt || 0;
+      document.getElementById('mCd').value = b.cd;
+      document.getElementById('mCl').value = b.cl;
+      document.getElementById('mArea').value = b.area;
+      document.getElementById('mLen').value = b.category === 'auto' ? b.length : (b.chord || 3.5);
+      const isP = b.category === 'vliegtuig';
+      document.getElementById('mAreaLbl').textContent = isP ? 'Vleugelopp. S (m²)' : 'Frontaal opp. A (m²)';
+      document.getElementById('mLenLbl').textContent = isP ? 'Koorde c (m)' : 'Lengte L (m)';
+      document.getElementById('mSpanWrap').classList.toggle('hidden', !isP);
+      if (isP) document.getElementById('mSpan').value = b.span || 12;
+    }
+    mTpl.addEventListener('change', applyTpl);
+    applyTpl();
+
+    document.getElementById('openCustomBtn').addEventListener('click', () => modal.classList.remove('hidden'));
+    document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+    document.getElementById('cancelModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+    document.getElementById('customForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const tpl = BASE_VEHICLES.find(x => x.id === mTpl.value) || BASE_VEHICLES[0];
+      const name = document.getElementById('mName').value.trim();
+      const model = {
+        ...tpl,
+        id: 'custom-' + Date.now(),
+        custom: true,
+        name,
+        short: name.slice(0, 18),
+        paint: document.getElementById('mPaint').value,
+        source: 'Eigen invoer',
+        cd: parseFloat(document.getElementById('mCd').value),
+        cl: parseFloat(document.getElementById('mCl').value),
+        area: parseFloat(document.getElementById('mArea').value),
+        length: tpl.category === 'auto' ? parseFloat(document.getElementById('mLen').value) : tpl.length,
+        chord: tpl.category === 'vliegtuig' ? parseFloat(document.getElementById('mLen').value) : undefined,
+        span: tpl.category === 'vliegtuig' ? parseFloat(document.getElementById('mSpan').value) : undefined,
+        typicalSpeed: parseFloat(document.getElementById('mSpeed').value),
+        typicalAlt: parseFloat(document.getElementById('mAlt').value),
+        summary: `Eigen model gebaseerd op het 3D-sjabloon van de ${tpl.name}.`,
+        features: ['Opgeslagen in localStorage van deze browser', `Gebruikt 3D-geometrie van ${tpl.name}`]
+      };
+      customVehicles.unshift(model);
+      saveCustom(customVehicles);
+      modal.classList.add('hidden');
+      document.getElementById('customForm').reset();
+      applyTpl();
+      populateShapeFilter();
+      populateCompareSelect();
+      selectVehicle(model.id);
+    });
+    document.getElementById('deleteCustomBtn').addEventListener('click', () => {
+      customVehicles = customVehicles.filter(x => x.id !== state.activeId);
+      saveCustom(customVehicles);
+      populateShapeFilter();
+      populateCompareSelect();
+      selectVehicle('porsche-gt3rs');
+    });
+
+    // Opstarten
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      populateShapeFilter();
+      populateCompareSelect();
+      selectVehicle(state.activeId);
+      requestAnimationFrame(renderLoop);
+    });
+  </script>
+</body>
+</html>
